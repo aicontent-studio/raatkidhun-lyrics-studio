@@ -56,7 +56,6 @@ def download_audio(youtube_url: str) -> tuple[Path, str]:
     if cfile:
         base_args += ["--cookies", str(cfile)]
 
-    # Default auto-client first (best with cookies + Deno EJS), then explicit fallbacks
     client_modes = [None, "web", "android"]
     title = "Trending Song"
     last_err = None
@@ -145,7 +144,6 @@ def cut_hook_audio(full_audio: Path, start: float, end: float) -> Path:
 
 
 def sync_hook_words_with_gemini(hook_audio_path: Path, song_title: str, duration: float) -> list[dict]:
-    """Pass 2: Tight vocal-onset timestamps + emotional word weight ('low', 'med', 'high')."""
     client = get_client()
     offset = float(os.getenv("SYNC_OFFSET_SEC", "-0.30"))
     chunk_len = duration / 2.0
@@ -205,7 +203,6 @@ Return STRICT JSON object only:
 
 
 def direct_lyric_scenes(song_title: str, mood: str, words: list[dict], duration: float) -> list[str]:
-    """Har 8-sec lyric beat ka poetic meaning nikal kar 4 exact scene search queries banata hai."""
     beats = []
     step = duration / 4.0
     for i in range(4):
@@ -220,7 +217,7 @@ Exact Lyrics by Time Segment:
 {chr(10).join(beats)}
 
 Understand the REAL emotional and poetic meaning of each Hindi/Punjabi/English lyric segment.
-For EACH of the 4 scenes, write ONE short 2-3 word stock-video search query in English that visually matches the EXACT meaning & feeling of those specific words (avoid repeating "rain" or "sunset" unless the lyrics actually talk about rain or sunset).
+For EACH of the 4 scenes, write ONE short 2-3 word stock-video search query in English that visually matches the EXACT meaning & feeling of those specific words.
 
 Return STRICT JSON object only:
 {{"scene_queries": ["query for scene 1", "query for scene 2", "query for scene 3", "query for scene 4"]}}"""
