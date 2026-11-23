@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RaatKiDhun · 3D Lyric Studio Automation</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#070913; --card:#121830; --border:#232d54; --text:#f8fafc; --muted:#94a3b8;
+    --cyan:#22d3ee; --cyan-d:#0891b2; --indigo:#6366f1; --indigo-d:#4338ca;
+    --emerald:#10b981; --emerald-d:#047857; --amber:#f59e0b; --amber-d:#b45309;
+    --rose:#f43f5e; --rose-d:#be123c;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:radial-gradient(circle at 15% 10%, #151d3b 0%, var(--bg) 55%); color:var(--text); font-family:'Plus Jakarta Sans',sans-serif; min-height:100vh; }
+  .btn-3d { display:inline-flex; align-items:center; justify-content:center; gap:8px; border:none; border-radius:12px; padding:11px 18px; font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:13px; color:#fff; cursor:pointer; text-transform:uppercase; transition:transform .08s, box-shadow .08s; }
+  .btn-3d:active { transform:translateY(4px); }
+  .btn-cyan { background:linear-gradient(180deg,#22d3ee,#06b6d4); color:#04131a; box-shadow:0 5px 0 var(--cyan-d); }
+  .btn-indigo { background:linear-gradient(180deg,#818cf8,#6366f1); box-shadow:0 5px 0 var(--indigo-d); }
+  .btn-emerald { background:linear-gradient(180deg,#34d399,#10b981); color:#032016; box-shadow:0 5px 0 var(--emerald-d); }
+  .btn-amber { background:linear-gradient(180deg,#fbbf24,#f59e0b); color:#241302; box-shadow:0 5px 0 var(--amber-d); }
+  .btn-rose { background:linear-gradient(180deg,#fb7185,#f43f5e); box-shadow:0 5px 0 var(--rose-d); }
+  .btn-slate { background:linear-gradient(180deg,#334155,#1e293b); box-shadow:0 5px 0 #0f172a; }
+  .btn-sm { padding:8px 11px; font-size:11px; border-radius:10px; }
+  .active-tab { outline:2px solid #fff; outline-offset:2px; }
+  #welcome { position:fixed; inset:0; z-index:999; background:radial-gradient(circle at 50% 35%, #192147 0%, #05070f 75%); display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:24px; transition:opacity .5s; }
+  #welcome.hide { opacity:0; pointer-events:none; }
+  .w-title { font-family:'Space Grotesk',sans-serif; font-size:clamp(34px,5vw,60px); margin:12px 0; background:linear-gradient(135deg,#fff 20%,#22d3ee 60%,#a855f7 100%); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+  .shell { max-width:1280px; margin:0 auto; padding:22px 20px 80px; }
+  .topbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px; padding:16px 20px; background:rgba(18,24,48,.9); border:1px solid var(--border); border-radius:18px; margin-bottom:24px; }
+  .panel { background:linear-gradient(180deg,#141b36,#0e1328); border:1px solid var(--border); border-radius:20px; padding:22px; margin-bottom:22px; box-shadow:0 12px 32px rgba(0,0,0,.4); }
+  .view { display:none; } .view.active { display:block; }
+  .pipe-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(165px,1fr)); gap:14px; margin-top:18px; }
+  .pstep { background:#0b1022; border:1px solid #263159; border-radius:16px; padding:16px; text-align:center; box-shadow:0 7px 0 #050812; transition:.3s; }
+  .pstep.running { border-color:var(--cyan); transform:translateY(-6px); box-shadow:0 12px 0 #083344, 0 0 24px rgba(34,211,238,.28); }
+  .pstep.done { border-color:var(--emerald); box-shadow:0 7px 0 #064e3b; }
+  .vgrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:18px; margin-top:18px; }
+  .vcard { background:#0d1226; border:1px solid #253059; border-radius:18px; padding:16px; box-shadow:0 9px 0 #060814; }
+  .vcard video { width:100%; max-height:360px; border-radius:12px; background:#000; margin-bottom:10px; }
+  .vacts { display:flex; flex-wrap:wrap; gap:7px; margin-top:12px; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px; }
+  .kpi { background:#0c1124; border:1px solid #253059; border-radius:16px; padding:16px; box-shadow:0 6px 0 #050711; }
+  input.urlbox { flex:1; min-width:240px; padding:11px 14px; border-radius:12px; border:1px solid #2b3869; background:#0a0f21; color:#fff; font-family:inherit; }
+  #toasts { position:fixed; top:18px; right:18px; z-index:2000; display:flex; flex-direction:column; gap:8px; max-width:340px; }
+  .toast { padding:12px 15px; border-radius:12px; font-size:13px; font-weight:600; background:#131b38; border-left:5px solid var(--cyan); box-shadow:0 10px 26px rgba(0,0,0,.6); }
+  .toast.ok { border-left-color:var(--emerald); } .toast.err { border-left-color:var(--rose); }
+  #confetti { position:fixed; inset:0; pointer-events:none; z-index:1500; }
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div id="toasts"></div>
+
+<div id="welcome">
+  <div style="font-family:'IBM Plex Mono';font-size:12px;color:var(--cyan);letter-spacing:.14em;">RAATKIDHUN · 3D LYRIC STUDIO</div>
+  <h1 class="w-title">Welcome Back, Creator.<br>Automation Engine Online.</h1>
+  <p style="color:var(--muted);max-width:520px;margin:0 0 26px;">Daily 6x viral video generation · 2hr Auto-Schedule · 6 AM / 12 PM / 6 PM IST Posting · Telegram + Live Web Control.</p>
+  <button class="btn-3d btn-cyan" onclick="enterStudio()">Enter 3D Studio</button>
+</div>
+
+<div class="shell">
+  <header class="topbar">
+    <div>
+      <h2 style="margin:0;font-family:'Space Grotesk';">RaatKiDhun 3D Studio</h2>
+      <div style="font-size:11.5px;color:var(--cyan);font-family:'IBM Plex Mono';">LIVE BACKEND CONNECTED · AUTO-PILOT ARMED</div>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;">
+      <button class="btn-3d btn-cyan active-tab" id="t-studio" onclick="showTab('studio')">Studio</button>
+      <button class="btn-3d btn-indigo" id="t-schedule" onclick="showTab('schedule')">Schedule</button>
+      <button class="btn-3d btn-amber" id="t-insights" onclick="showTab('insights')">Insights</button>
+      <button class="btn-3d btn-slate btn-sm" id="sndBtn" onclick="toggleSound()">Sound: ON</button>
+    </div>
+  </header>
+
+  <section id="v-studio" class="view active">
+    <div class="panel">
+      <h3 style="margin:0 0 12px;font-family:'Space Grotesk';">3D Live Video Generator</h3>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;">
+        <input id="customUrl" class="urlbox" placeholder="Optional YouTube URL (khali chhodo to AI khud viral song dhundhega)">
+        <button class="btn-3d btn-emerald" onclick="startPipeline()">Generate Viral Video</button>
+      </div>
+      <div class="pipe-grid">
+        <div class="pstep" id="s1"><b>01</b><div>Viral Trend Scan</div></div>
+        <div class="pstep" id="s2"><b>02</b><div>Audio &amp; Hook Cut</div></div>
+        <div class="pstep" id="s3"><b>03</b><div>Emotional Sync</div></div>
+        <div class="pstep" id="s4"><b>04</b><div>Anime Scenes</div></div>
+        <div class="pstep" id="s5"><b>05</b><div>Kinetic Render</div></div>
+        <div class="pstep" id="s6"><b>06</b><div>Telegram + Queue</div></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h3 style="margin:0 0 8px;font-family:'Space Grotesk';">Active IST Schedule</h3>
+      <p style="margin:0;color:var(--muted);font-size:13.5px;"><b>Generation (6x Daily):</b> 5:00 AM · 8:00 AM · 11:00 AM · 2:00 PM · 5:00 PM · 8:00 PM IST<br><b>Posting Slots (3x Daily + 2hr Auto-Schedule):</b> 6:00 AM · 12:00 PM · 6:00 PM IST</p>
+    </div>
+  </section>
+
+  <section id="v-schedule" class="view">
+    <div class="panel">
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;">
+        <h3 style="margin:0;font-family:'Space Grotesk';">Reels &amp; Shorts Queue</h3>
+        <button class="btn-3d btn-cyan btn-sm" onclick="loadVideos()">Refresh Queue</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;">
+        <button class="btn-3d btn-cyan btn-sm active-tab" id="q-AWAITING_APPROVAL" onclick="setQ('AWAITING_APPROVAL')">Pending Reels</button>
+        <button class="btn-3d btn-indigo btn-sm" id="q-SCHEDULED" onclick="setQ('SCHEDULED')">Scheduled</button>
+        <button class="btn-3d btn-emerald btn-sm" id="q-POSTED" onclick="setQ('POSTED')">Posted</button>
+      </div>
+      <div class="vgrid" id="vgrid"></div>
+    </div>
+  </section>
+
+  <section id="v-insights" class="view">
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+        <h3 style="margin:0;font-family:'Space Grotesk';">Live Studio &amp; Platform Insights</h3>
+        <button class="btn-3d btn-cyan btn-sm" onclick="loadInsights()">Sync Live</button>
+      </div>
+      <div class="kpis" id="kpiBox"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+let soundOn = true, ac = null, allVideos = [], qFilter = 'AWAITING_APPROVAL';
+function beep(f, d=0.12, t='triangle') {
+  if (!soundOn) return;
+  try {
+    if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+    if (ac.state === 'suspended') ac.resume();
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = t; o.frequency.value = f; g.gain.value = 0.08;
+    g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + d);
+    o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + d);
+  } catch(e) {}
+}
+function celebrate() {
+  [523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,0.25), i*90));
+  const cv = document.getElementById('confetti'), c = cv.getContext('2d');
+  cv.width = innerWidth; cv.height = innerHeight;
+  const p = Array.from({length:100},()=>({x:Math.random()*cv.width,y:-20,vx:(Math.random()-.5)*6,vy:3+Math.random()*5,col:['#22d3ee','#10b981','#f59e0b','#a855f7'][Math.floor(Math.random()*4)]}));
+  let n=0; (function tick(){ c.clearRect(0,0,cv.width,cv.height); p.forEach(a=>{a.x+=a.vx;a.y+=a.vy;c.fillStyle=a.col;c.fillRect(a.x,a.y,7,5);}); if(++n<110) requestAnimationFrame(tick); else c.clearRect(0,0,cv.width,cv.height); })();
+}
+function toast(msg, type='ok') {
+  const d = document.createElement('div'); d.className = 'toast ' + type; d.textContent = msg;
+  document.getElementById('toasts').appendChild(d); setTimeout(()=>d.remove(), 4000);
+}
+function enterStudio() { celebrate(); document.getElementById('welcome').classList.add('hide'); loadVideos(); loadInsights(); }
+function toggleSound() { soundOn = !soundOn; document.getElementById('sndBtn').textContent = soundOn ? 'Sound: ON' : 'Sound: OFF'; }
+function showTab(t) {
+  beep(500,0.06,'sine');
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('v-'+t).classList.add('active');
+  document.querySelectorAll('.topbar .btn-3d').forEach(b=>b.classList.remove('active-tab'));
+  document.getElementById('t-'+t).classList.add('active-tab');
+  if (t==='schedule') loadVideos();
+  if (t==='insights') loadInsights();
+}
+function setQ(st) {
+  beep(520,0.06,'sine'); qFilter = st;
+  ['AWAITING_APPROVAL','SCHEDULED','POSTED'].forEach(k=>document.getElementById('q-'+k).classList.toggle('active-tab', k===st));
+  renderQ();
+}
+async function loadVideos() {
+  const r = await fetch('/api/videos'); const d = await r.json();
+  allVideos = d.videos || []; renderQ();
+}
+function renderQ() {
+  const list = allVideos.filter(v => (v.status || 'AWAITING_APPROVAL') === qFilter);
+  const g = document.getElementById('vgrid');
+  if (!list.length) { g.innerHTML = '<p style="color:var(--muted);">Is tab me abhi koi video nahi hai.</p>'; return; }
+  g.innerHTML = list.map(v => `
+    <div class="vcard">
+      ${v.media_url ? `<video controls preload="metadata" src="${v.media_url}"></video>` : ''}
+      <h4 style="margin:0 0 6px;">${v.song_title}</h4>
+      <div style="font-size:12px;color:var(--muted);">Mood: <b>${v.mood || 'lofi'}</b> · ${v.scheduled_for || 'Pending (2hr Auto-Schedule)'}</div>
+      <div class="vacts">
+        <button class="btn-3d btn-emerald btn-sm" onclick="act(${v.id},'approve_post')">Approve &amp; Post</button>
+        <button class="btn-3d btn-indigo btn-sm" onclick="act(${v.id},'approve_schedule')">Approve &amp; Schedule</button>
+        <button class="btn-3d btn-rose btn-sm" onclick="act(${v.id},'delete')">Delete</button>
+        <button class="btn-3d btn-amber btn-sm" onclick="act(${v.id},'regenerate')">Regenerate</button>
+        <button class="btn-3d btn-slate btn-sm" onclick="act(${v.id},'posted')">Posted</button>
+      </div>
+    </div>`).join('');
+}
+async function act(id, action) {
+  beep(600,0.08);
+  const r = await fetch(`/api/videos/${id}/action`, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({action})});
+  const d = await r.json();
+  if (r.ok) { toast(d.message, 'ok'); if(action==='approve_post') celebrate(); loadVideos(); }
+  else toast(d.detail || 'Error', 'err');
+}
+async function startPipeline() {
+  const url = document.getElementById('customUrl').value.trim();
+  const r = await fetch('/api/run', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({url: url || null})});
+  const d = await r.json();
+  if (!r.ok) { beep(180,0.25,'sawtooth'); toast(d.detail || 'Busy', 'err'); return; }
+  toast('3D Pipeline Started! Live progress chal raha hai...', 'ok');
+  let fakeStep = 1;
+  const poll = setInterval(async () => {
+    const sr = await fetch('/api/status'); const st = await sr.json();
+    for (let i=1;i<=6;i++) {
+      const el = document.getElementById('s'+i);
+      el.classList.toggle('done', i < fakeStep || (!st.running && st.step === 6));
+      el.classList.toggle('running', st.running && i === fakeStep);
+    }
+    if (st.running && fakeStep < 6) { beep(380 + fakeStep*70, 0.1); fakeStep++; }
+    if (!st.running) {
+      clearInterval(poll);
+      if (st.last_error) { beep(180,0.3,'sawtooth'); toast('Error: ' + st.last_error, 'err'); }
+      else { celebrate(); toast('Video Ready! Pending Reels me add ho gayi + Telegram par bhej di!', 'ok'); loadVideos(); loadInsights(); }
+    }
+  }, 5000);
+}
+async function loadInsights() {
+  const r = await fetch('/api/insights'); const d = await r.json();
+  document.getElementById('kpiBox').innerHTML = `
+    <div class="kpi"><div style="font-size:12px;color:var(--muted);">TOTAL VIDEOS</div><div style="font-size:32px;font-weight:800;">${d.total_videos}</div></div>
+    <div class="kpi"><div style="font-size:12px;color:var(--muted);">PENDING REELS</div><div style="font-size:32px;font-weight:800;color:var(--cyan);">${d.pending}</div></div>
+    <div class="kpi"><div style="font-size:12px;color:var(--muted);">SCHEDULED</div><div style="font-size:32px;font-weight:800;color:var(--indigo);">${d.scheduled}</div></div>
+    <div class="kpi"><div style="font-size:12px;color:var(--muted);">POSTED</div><div style="font-size:32px;font-weight:800;color:var(--emerald);">${d.posted}</div></div>`;
+}
+</script>
+</body>
+</html>

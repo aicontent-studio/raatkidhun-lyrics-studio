@@ -241,24 +241,24 @@ def direct_lyric_scenes(song_title: str, mood: str, words: list[dict], duration:
         beats.append(f"Scene {i+1} ({b_start:.0f}s-{b_end:.0f}s): {line or mood}")
 
     client = get_client()
-    prompt = f"""You are a poetic Indian Music Video Cinematographer.
+    prompt = f"""You are an Anime Lo-Fi Music Video Director.
 Song: "{song_title}" | Mood: {mood}
 Exact Lyrics by Time Segment:
 {chr(10).join(beats)}
 
-Understand the REAL emotional and poetic meaning of each Hindi/Punjabi/English lyric segment.
-For EACH of the 4 scenes, write ONE short 2-3 word stock-video search query in English that visually matches the EXACT meaning & feeling of those specific words.
+Understand the REAL emotional meaning of each Hindi/Punjabi/English lyric segment.
+For EACH of the 4 scenes, write ONE short 2-3 word anime/animated video search query in English that matches those lyrics (e.g. "anime night rain", "anime couple sunset", "anime sky clouds", "anime neon city", "anime lonely walk").
 
 Return STRICT JSON object only:
-{{"scene_queries": ["query for scene 1", "query for scene 2", "query for scene 3", "query for scene 4"]}}"""
+{{"scene_queries": ["query 1", "query 2", "query 3", "query 4"]}}"""
 
     try:
         res = generate_json_resilient(client, prompt)
         raw_qs = res if isinstance(res, list) else (res.get("scene_queries", []) if isinstance(res, dict) else [])
         qs = [str(q).strip() for q in raw_qs if str(q).strip()]
         if len(qs) >= 4:
-            print(f"      [Scene Director] Lyric-matched scenes: {qs[:4]}")
+            print(f"      [Scene Director] Anime lyric-matched scenes: {qs[:4]}")
             return qs[:4]
     except Exception as e:
         print(f"      [Scene Director Fallback] {e}")
-    return ["person looking window", "empty road journey", "clouds moon sky", "ocean waves night"]
+    return ["anime night rain", "anime sky clouds", "anime neon city", "anime sunset"]

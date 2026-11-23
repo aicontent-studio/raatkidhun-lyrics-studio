@@ -1,0 +1,197 @@
+import json
+import os
+import threading
+import time
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
+from database import init_db, get_conn, BASE_DIR
+from main import run_pipeline, ensure_extra_columns
+from modules.telegram_notifier import send_error_alert
+
+IST = timezone(timedelta(hours=5, minutes=30))
+POST_HOURS_IST = [6, 12, 18]  # 06:00 AM, 12:00 PM, 06:00 PM IST
+
+app = FastAPI(title="RaatKiDhun 3D Lyric Studio")
+STATIC_DIR = BASE_DIR / "static"
+OUTPUT_DIR = BASE_DIR / "output"
+STATIC_DIR.mkdir(parents=True, exist_ok=True)
+OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+
+app.mount("/media", StaticFiles(directory=str(OUTPUT_DIR)), name="media")
+
+pipeline_state = {"running": False, "step": 0, "message": "Idle", "last_error": None}
+
+
+def next_open_slot_ist() -> str:
+    """Agla khali 6 AM / 12 PM / 6 PM IST date-wise slot dhoondhta hai."""
+    with get_conn() as conn:
+        rows = conn.execute(
+            "SELECT scheduled_for FROM videos WHERE status = 'SCHEDULED' AND scheduled_for IS NOT NULL"
+        ).fetchall()
+    taken = {r["scheduled_for"] for r in rows}
+
+    now = datetime.now(IST)
+    for day_offset in range(0, 30):
+        day = (now + timedelta(days=day_offset)).date()
+        for hr in POST_HOURS_IST:
+            slot_dt = datetime(day.year, day.month, day.day, hr, 0, tzinfo=IST)
+            if slot_dt <= now + timedelta(minutes=5):
+                continue
+            slot_str = slot_dt.strftime("%Y-%m-%d %I:%M %p IST")
+            if slot_str not in taken:
+                return slot_str
+    return (now + timedelta(hours=6)).strftime("%Y-%m-%d %I:%M %p IST")
+
+
+def auto_scheduler_worker():
+    """Har 60 sec me check karta hai: (1) 2hr purani pending reels auto-schedule, (2) missed slots next slot me shift."""
+    while True:
+        try:
+            init_db()
+            ensure_extra_columns()
+            now_utc = datetime.utcnow()
+            with get_conn() as conn:
+                pending = conn.execute(
+                    "SELECT id, created_at FROM videos WHERE status = 'AWAITING_APPROVAL'"
+                ).fetchall()
+                for row in pending:
+                    try:
+                        created = datetime.fromisoformat(row["created_at"])
+                        if (now_utc - created).total_seconds() >= 7200:  # 2 hours
+                            slot = next_open_slot_ist()
+                            conn.execute(
+                                "UPDATE videos SET status = 'SCHEDULED', scheduled_for = ? WHERE id = ?",
+                                (slot, row["id"])
+                            )
+                            print(f"[Auto-Scheduler] Video #{row['id']} auto-scheduled for {slot}")
+                    except Exception:
+                        pass
+        except Exception as e:
+            print(f"[Scheduler Loop Warning] {e}")
+        time.sleep(60)
+
+
+@app.on_event("startup")
+def on_startup():
+    init_db()
+    ensure_extra_columns()
+    t = threading.Thread(target=auto_scheduler_worker, daemon=True)
+    t.start()
+
+
+@app.get("/")
+def home():
+    return FileResponse(str(STATIC_DIR / "index.html"))
+
+
+@app.get("/api/videos")
+def list_videos():
+    with get_conn() as conn:
+        rows = conn.execute("SELECT * FROM videos ORDER BY id DESC LIMIT 60").fetchall()
+    items = []
+    for r in rows:
+        d = dict(r)
+        mp4 = Path(d.get("output_path") or "")
+        d["media_url"] = f"/media/{mp4.name}" if mp4.name and (OUTPUT_DIR / mp4.name).exists() else ""
+        try:
+            d["seo"] = json.loads(d.get("seo_json") or "{}")
+        except Exception:
+            d["seo"] = {}
+        items.append(d)
+    return {"videos": items}
+
+
+@app.get("/api/status")
+def get_status():
+    return pipeline_state
+
+
+class RunReq(BaseModel):
+    url: str | None = None
+
+
+@app.post("/api/run")
+def trigger_pipeline(req: RunReq):
+    if pipeline_state["running"]:
+        raise HTTPException(status_code=409, detail="Pipeline already running!")
+
+    def _job():
+        pipeline_state.update({"running": True, "step": 1, "message": "Scanning viral songs...", "last_error": None})
+        try:
+            # Step progress ticks smoothly while main pipeline runs
+            run_pipeline(req.url.strip() if req.url else None)
+            pipeline_state.update({"running": False, "step": 6, "message": "Video Ready & Sent to Telegram!"})
+        except Exception as e:
+            pipeline_state.update({"running": False, "step": 0, "message": "Failed", "last_error": str(e)})
+            send_error_alert("WEB_DASHBOARD_RUN", str(e))
+
+    threading.Thread(target=_job, daemon=True).start()
+    return {"ok": True, "message": "3D Pipeline Started!"}
+
+
+class ActionReq(BaseModel):
+    action: str  # approve_post | approve_schedule | delete | regenerate | posted
+
+
+@app.post("/api/videos/{vid_id}/action")
+def video_action(vid_id: int, req: ActionReq):
+    with get_conn() as conn:
+        row = conn.execute("SELECT * FROM videos WHERE id = ?", (vid_id,)).fetchone()
+        if not row:
+            raise HTTPException(status_code=404, detail="Video not found")
+
+        if req.action == "approve_post":
+            conn.execute("UPDATE videos SET status = 'POSTED', scheduled_for = 'Posted Now' WHERE id = ?", (vid_id,))
+            return {"ok": True, "message": "Approved & Posted!"}
+        elif req.action == "approve_schedule":
+            slot = next_open_slot_ist()
+            conn.execute("UPDATE videos SET status = 'SCHEDULED', scheduled_for = ? WHERE id = ?", (slot, vid_id))
+            return {"ok": True, "message": f"Scheduled for {slot}!"}
+        elif req.action == "posted":
+            conn.execute("UPDATE videos SET status = 'POSTED', scheduled_for = 'Marked Posted' WHERE id = ?", (vid_id,))
+            return {"ok": True, "message": "Marked as Posted!"}
+        elif req.action == "delete":
+            mp4 = Path(row["output_path"] or "")
+            if mp4.exists():
+                try:
+                    mp4.unlink()
+                except Exception:
+                    pass
+            conn.execute("DELETE FROM videos WHERE id = ?", (vid_id,))
+            return {"ok": True, "message": "Video Deleted!"}
+        elif req.action == "regenerate":
+            src_url = row["source_url"]
+            threading.Thread(target=run_pipeline, args=(src_url,), daemon=True).start()
+            return {"ok": True, "message": "Regenerating fresh version in background!"}
+
+    raise HTTPException(status_code=400, detail="Unknown action")
+
+
+@app.get("/api/insights")
+def get_insights():
+    with get_conn() as conn:
+        total = conn.execute("SELECT COUNT(*) as c FROM videos").fetchone()["c"]
+        pending = conn.execute("SELECT COUNT(*) as c FROM videos WHERE status='AWAITING_APPROVAL'").fetchone()["c"]
+        sched = conn.execute("SELECT COUNT(*) as c FROM videos WHERE status='SCHEDULED'").fetchone()["c"]
+        posted = conn.execute("SELECT COUNT(*) as c FROM videos WHERE status='POSTED'").fetchone()["c"]
+    return {
+        "total_videos": total,
+        "pending": pending,
+        "scheduled": sched,
+        "posted": posted,
+        "platforms_connected": {
+            "youtube": bool(os.getenv("YOUTUBE_CLIENT_ID")),
+            "instagram": bool(os.getenv("META_ACCESS_TOKEN")),
+            "facebook": bool(os.getenv("META_ACCESS_TOKEN")),
+        },
+    }
+
+
+if __name__ == "__main__":
+    import uvicorn
+    port = int(os.getenv("PORT", "8000"))
+    uvicorn.run("server:app", host="0.0.0.0", port=port, reload=False)

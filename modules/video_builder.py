@@ -81,7 +81,7 @@ def fetch_fresh_unique_clips(mood: str, keywords: list[str], need=4) -> list[Pat
                 try:
                     r = requests.get(
                         "https://pixabay.com/api/videos/",
-                        params={"key": api_key, "q": query_try, "per_page": 10, "page": page, "safesearch": "true"},
+                        params={"key": api_key, "q": query_try, "video_type": "animation", "per_page": 10, "page": page, "safesearch": "true"},
                         timeout=18,
                     )
                     r.raise_for_status()
@@ -156,7 +156,7 @@ def render_final_video(audio_path: Path, ass_path: Path, output_mp4: Path, mood:
         cmd.extend([
             "-filter_complex", filter_complex,
             "-map", "[vout]", "-map", f"{audio_idx}:a:0",
-            "-c:v", "libx264", "-preset", "superfast", "-crf", "21", "-threads", "4",
+            "-c:v", "libx264", "-preset", "superfast", "-crf", "24", "-maxrate", "4500k", "-bufsize", "9000k", "-threads", "4",
             "-c:a", "aac", "-b:a", "192k",
             "-t", f"{duration:.2f}", "-movflags", "+faststart",
             str(output_mp4.resolve()),
