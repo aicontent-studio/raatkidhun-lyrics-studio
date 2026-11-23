@@ -56,16 +56,17 @@ def run_pipeline(custom_url: str = None):
         ensure_extra_columns()
 
         stage = "1_TREND_SCAN"
+        picked_title = ""
         if custom_url:
             url = custom_url
             print(f"\n[1/6] Custom URL mode: {url}")
         else:
             print("\n[1/6] Auto-discovering today's #1 viral song...")
-            url, _ = discover_viral_song()
+            url, picked_title = discover_viral_song()
 
         stage = "2_AUDIO_DOWNLOAD"
         print("[2/6] Downloading song audio...")
-        full_audio, title = download_audio(url)
+        full_audio, title = download_audio(url, fallback_title=picked_title)
         print(f"      Song: {title}")
 
         stage = "3_GEMINI_HOOK_SEO"

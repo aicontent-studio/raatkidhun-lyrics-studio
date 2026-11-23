@@ -45,8 +45,8 @@ def _prepare_cookies_file() -> Path | None:
     return cfile
 
 
-def download_audio(youtube_url: str) -> tuple[Path, str]:
-    """Cookies + Deno EJS solver ke saath GitHub Cloud & Laptop par 100% reliable audio download."""
+def download_audio(youtube_url: str, fallback_title: str = "") -> tuple[Path, str]:
+    """Tier 1: YouTube (Cookies + Deno) | Tier 2: Automatic Zero-Cookie SoundCloud Failover."""
     out_mp3 = TEMP_DIR / "full_song.mp3"
     if out_mp3.exists():
         out_mp3.unlink()
@@ -56,33 +56,43 @@ def download_audio(youtube_url: str) -> tuple[Path, str]:
     if cfile:
         base_args += ["--cookies", str(cfile)]
 
-    client_modes = [None, "web", "android"]
-    title = "Trending Song"
-    last_err = None
+    title = fallback_title or "Trending Song"
 
-    for client_name in client_modes:
+    # Tier 1: Try YouTube first
+    for client_name in (None, "web"):
         try:
             extra = ["--extractor-args", f"youtube:player_client={client_name}"] if client_name else []
-            info_cmd = ["yt-dlp", *base_args, *extra, "--print", "%(title)s", youtube_url]
-            t_out = subprocess.check_output(info_cmd, text=True, encoding="utf-8", errors="ignore").strip()
-            if t_out:
-                title = t_out.splitlines()[0]
-
             dl_cmd = [
                 "yt-dlp", *base_args, *extra,
                 "-f", "bestaudio/best",
                 "-x", "--audio-format", "mp3", "--audio-quality", "5",
-                "--retries", "3",
+                "--retries", "2",
                 "-o", str(TEMP_DIR / "full_song.%(ext)s"), youtube_url
             ]
             subprocess.run(dl_cmd, check=True)
             if out_mp3.exists():
                 return out_mp3, title
-        except Exception as e:
-            last_err = e
-            print(f"      [yt-dlp Failover] Mode '{client_name or 'default'}' skipped, trying next...")
+        except Exception:
+            print(f"      [YouTube Failover] Mode '{client_name or 'default'}' blocked, trying backup...")
 
-    raise RuntimeError(f"Audio download failed on all modes: {last_err}")
+    # Tier 2: Zero-Cookie Lifetime SoundCloud Fallback (Never bot-blocked on GitHub Cloud!)
+    clean_q = " ".join(
+        w for w in (fallback_title or "hindi lofi song").replace("|", " ").replace("-", " ").split()
+        if w.isascii() and len(w) > 1
+    )[:55]
+    print(f"      [SoundCloud Backup] Zero-cookie download for: '{clean_q}'")
+    sc_cmd = [
+        "yt-dlp", "--no-playlist",
+        "-x", "--audio-format", "mp3", "--audio-quality", "5",
+        "--retries", "3",
+        "-o", str(TEMP_DIR / "full_song.%(ext)s"),
+        f"scsearch1:{clean_q}"
+    ]
+    subprocess.run(sc_cmd, check=True)
+    if out_mp3.exists():
+        return out_mp3, title
+
+    raise RuntimeError("Audio download failed on both YouTube and SoundCloud.")
 
 
 def pick_viral_hook_from_audio(audio_path: Path, song_title: str) -> dict:
