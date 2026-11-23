@@ -2,6 +2,23 @@ name: RaatKiDhun 6x Daily Video Generator
 
 on:
   workflow_dispatch:
+    inputs:
+      custom_url:
+        description: 'Optional YouTube URL'
+        required: false
+        default: ''
+      mood_override:
+        description: 'Mood (auto, sad, romantic, energetic, lofi)'
+        required: false
+        default: 'auto'
+      audio_vibe:
+        description: 'Audio Mode (original, slowed_reverb)'
+        required: false
+        default: 'original'
+      sync_offset:
+        description: 'Sync offset seconds'
+        required: false
+        default: '-0.30'
   schedule:
     - cron: '30 23 * * *'   # 05:00 AM IST
     - cron: '30 2 * * *'    # 08:00 AM IST
@@ -43,5 +60,12 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           YOUTUBE_COOKIES: ${{ secrets.YOUTUBE_COOKIES }}
           BASE_DIR: ${{ github.workspace }}
-          SYNC_OFFSET_SEC: "-0.30"
-        run: python main.py
+          SYNC_OFFSET_SEC: ${{ github.event.inputs.sync_offset || '-0.30' }}
+          MOOD_OVERRIDE: ${{ github.event.inputs.mood_override || 'auto' }}
+          AUDIO_VIBE: ${{ github.event.inputs.audio_vibe || 'original' }}
+        run: |
+          if [ -n "${{ github.event.inputs.custom_url }}" ]; then
+            python main.py "${{ github.event.inputs.custom_url }}"
+          else
+            python main.py
+          fi
