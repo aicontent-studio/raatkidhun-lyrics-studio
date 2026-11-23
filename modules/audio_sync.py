@@ -46,32 +46,32 @@ def _prepare_cookies_file() -> Path | None:
 
 
 def download_audio(youtube_url: str) -> tuple[Path, str]:
-    """Cookies-aware YouTube downloader (GitHub Cloud + Local Laptop dono par 100% reliable)."""
+    """Cookies + Deno EJS solver ke saath GitHub Cloud & Laptop par 100% reliable audio download."""
     out_mp3 = TEMP_DIR / "full_song.mp3"
     if out_mp3.exists():
         out_mp3.unlink()
 
     cfile = _prepare_cookies_file()
-    base_cookie_args = ["--cookies", str(cfile)] if cfile else []
-    clients = ["web", "mweb", "android", "ios"] if cfile else ["android", "ios", "web"]
+    base_args = ["--no-playlist", "--remote-components", "ejs:github"]
+    if cfile:
+        base_args += ["--cookies", str(cfile)]
+
+    # Default auto-client first (best with cookies + Deno EJS), then explicit fallbacks
+    client_modes = [None, "web", "android"]
     title = "Trending Song"
     last_err = None
 
-    for client_name in clients:
+    for client_name in client_modes:
         try:
-            info_cmd = [
-                "yt-dlp", "--no-playlist", *base_cookie_args,
-                "--extractor-args", f"youtube:player_client={client_name}",
-                "--print", "%(title)s", youtube_url
-            ]
+            extra = ["--extractor-args", f"youtube:player_client={client_name}"] if client_name else []
+            info_cmd = ["yt-dlp", *base_args, *extra, "--print", "%(title)s", youtube_url]
             t_out = subprocess.check_output(info_cmd, text=True, encoding="utf-8", errors="ignore").strip()
             if t_out:
                 title = t_out.splitlines()[0]
 
             dl_cmd = [
-                "yt-dlp", "--no-playlist", *base_cookie_args,
-                "--extractor-args", f"youtube:player_client={client_name}",
-                "-f", "bestaudio[ext=m4a]/bestaudio/best",
+                "yt-dlp", *base_args, *extra,
+                "-f", "bestaudio/best",
                 "-x", "--audio-format", "mp3", "--audio-quality", "5",
                 "--retries", "3",
                 "-o", str(TEMP_DIR / "full_song.%(ext)s"), youtube_url
@@ -81,9 +81,9 @@ def download_audio(youtube_url: str) -> tuple[Path, str]:
                 return out_mp3, title
         except Exception as e:
             last_err = e
-            print(f"      [yt-dlp Failover] Client '{client_name}' skipped, trying next...")
+            print(f"      [yt-dlp Failover] Mode '{client_name or 'default'}' skipped, trying next...")
 
-    raise RuntimeError(f"Audio download failed on all clients: {last_err}")
+    raise RuntimeError(f"Audio download failed on all modes: {last_err}")
 
 
 def pick_viral_hook_from_audio(audio_path: Path, song_title: str) -> dict:
