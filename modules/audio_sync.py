@@ -36,20 +36,31 @@ def make_tiny_ai_audio(src_mp3: Path, out_name: str) -> Path:
     return tiny
 
 
+def _prepare_cookies_file() -> Path | None:
+    raw = (os.getenv("YOUTUBE_COOKIES") or "").strip()
+    if not raw:
+        return None
+    cfile = TEMP_DIR / "cookies.txt"
+    cfile.write_text(raw + "\n", encoding="utf-8")
+    return cfile
+
+
 def download_audio(youtube_url: str) -> tuple[Path, str]:
-    """4-Client YouTube failover (android/ios/tv/web) taaki HTTP 403 kabhi na aaye."""
+    """Cookies-aware YouTube downloader (GitHub Cloud + Local Laptop dono par 100% reliable)."""
     out_mp3 = TEMP_DIR / "full_song.mp3"
     if out_mp3.exists():
         out_mp3.unlink()
 
-    clients = ["android", "ios", "tv_embedded", "web"]
+    cfile = _prepare_cookies_file()
+    base_cookie_args = ["--cookies", str(cfile)] if cfile else []
+    clients = ["web", "mweb", "android", "ios"] if cfile else ["android", "ios", "web"]
     title = "Trending Song"
     last_err = None
 
     for client_name in clients:
         try:
             info_cmd = [
-                "yt-dlp", "--no-playlist",
+                "yt-dlp", "--no-playlist", *base_cookie_args,
                 "--extractor-args", f"youtube:player_client={client_name}",
                 "--print", "%(title)s", youtube_url
             ]
@@ -58,7 +69,7 @@ def download_audio(youtube_url: str) -> tuple[Path, str]:
                 title = t_out.splitlines()[0]
 
             dl_cmd = [
-                "yt-dlp", "--no-playlist",
+                "yt-dlp", "--no-playlist", *base_cookie_args,
                 "--extractor-args", f"youtube:player_client={client_name}",
                 "-f", "bestaudio[ext=m4a]/bestaudio/best",
                 "-x", "--audio-format", "mp3", "--audio-quality", "5",
@@ -70,7 +81,7 @@ def download_audio(youtube_url: str) -> tuple[Path, str]:
                 return out_mp3, title
         except Exception as e:
             last_err = e
-            print(f"      [yt-dlp Failover] Client '{client_name}' blocked, trying next...")
+            print(f"      [yt-dlp Failover] Client '{client_name}' skipped, trying next...")
 
     raise RuntimeError(f"Audio download failed on all clients: {last_err}")
 

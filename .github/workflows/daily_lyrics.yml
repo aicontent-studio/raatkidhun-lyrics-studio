@@ -3,7 +3,6 @@ name: RaatKiDhun 6x Daily Video Generator
 on:
   workflow_dispatch:
   schedule:
-    # Exact IST Schedule (IST = UTC + 5:30):
     - cron: '30 23 * * *'   # 05:00 AM IST
     - cron: '30 2 * * *'    # 08:00 AM IST
     - cron: '30 5 * * *'    # 11:00 AM IST
@@ -23,6 +22,9 @@ jobs:
         with:
           python-version: '3.11'
 
+      - name: Setup Deno (YouTube JS Runtime)
+        uses: denoland/setup-deno@v2
+
       - name: Install FFmpeg & Fonts
         run: |
           sudo apt-get update -qq
@@ -39,6 +41,7 @@ jobs:
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          YOUTUBE_COOKIES: ${{ secrets.YOUTUBE_COOKIES }}
           BASE_DIR: ${{ github.workspace }}
           SYNC_OFFSET_SEC: "-0.30"
         run: python main.py
