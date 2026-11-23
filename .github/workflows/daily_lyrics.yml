@@ -1,0 +1,44 @@
+name: RaatKiDhun 6x Daily Video Generator
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Exact IST Schedule (IST = UTC + 5:30):
+    - cron: '30 23 * * *'   # 05:00 AM IST
+    - cron: '30 2 * * *'    # 08:00 AM IST
+    - cron: '30 5 * * *'    # 11:00 AM IST
+    - cron: '30 8 * * *'    # 02:00 PM IST
+    - cron: '30 11 * * *'   # 05:00 PM IST
+    - cron: '30 14 * * *'   # 08:00 PM IST
+
+jobs:
+  generate-lyric-video:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install FFmpeg & Fonts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core fonts-liberation
+
+      - name: Install Python dependencies
+        run: |
+          pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run Auto Lyrics Video Pipeline
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          BASE_DIR: ${{ github.workspace }}
+          SYNC_OFFSET_SEC: "-0.30"
+        run: python main.py
