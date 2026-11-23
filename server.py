@@ -4,6 +4,7 @@ import threading
 import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+import requests
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
@@ -17,7 +18,7 @@ POST_HOURS_IST = [6, 12, 18]  # 06:00 AM, 12:00 PM, 06:00 PM IST
 
 app = FastAPI(title="RaatKiDhun 3D Lyric Studio")
 STATIC_DIR = BASE_DIR / "static"
-OUTPUT_DIR = BASE_DIR / "output"
+OUTPUT_DIR = Path("/tmp/output") if os.getenv("VERCEL") else (BASE_DIR / "output")
 STATIC_DIR.mkdir(parents=True, exist_ok=True)
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -26,8 +27,22 @@ app.mount("/media", StaticFiles(directory=str(OUTPUT_DIR)), name="media")
 pipeline_state = {"running": False, "step": 0, "message": "Idle", "last_error": None}
 
 
+def trigger_github_workflow() -> bool:
+    """Cloud mode: FFmpeg server par nahi chalata — seedha GitHub Actions trigger karta hai (0 MB RAM!)."""
+    gh_token = (os.getenv("GITHUB_TOKEN") or "").strip()
+    gh_repo = (os.getenv("GITHUB_REPO") or "").strip()
+    if not gh_token or not gh_repo:
+        return False
+    r = requests.post(
+        f"https://api.github.com/repos/{gh_repo}/actions/workflows/daily_lyrics.yml/dispatches",
+        headers={"Authorization": f"Bearer {gh_token}", "Accept": "application/vnd.github+json"},
+        json={"ref": "main"},
+        timeout=15,
+    )
+    return r.status_code in (200, 201, 204)
+
+
 def next_open_slot_ist() -> str:
-    """Agla khali 6 AM / 12 PM / 6 PM IST date-wise slot dhoondhta hai."""
     with get_conn() as conn:
         rows = conn.execute(
             "SELECT scheduled_for FROM videos WHERE status = 'SCHEDULED' AND scheduled_for IS NOT NULL"
@@ -48,7 +63,6 @@ def next_open_slot_ist() -> str:
 
 
 def auto_scheduler_worker():
-    """Har 60 sec me check karta hai: (1) 2hr purani pending reels auto-schedule, (2) missed slots next slot me shift."""
     while True:
         try:
             init_db()
@@ -61,13 +75,12 @@ def auto_scheduler_worker():
                 for row in pending:
                     try:
                         created = datetime.fromisoformat(row["created_at"])
-                        if (now_utc - created).total_seconds() >= 7200:  # 2 hours
+                        if (now_utc - created).total_seconds() >= 7200:
                             slot = next_open_slot_ist()
                             conn.execute(
                                 "UPDATE videos SET status = 'SCHEDULED', scheduled_for = ? WHERE id = ?",
                                 (slot, row["id"])
                             )
-                            print(f"[Auto-Scheduler] Video #{row['id']} auto-scheduled for {slot}")
                     except Exception:
                         pass
         except Exception as e:
@@ -79,8 +92,7 @@ def auto_scheduler_worker():
 def on_startup():
     init_db()
     ensure_extra_columns()
-    t = threading.Thread(target=auto_scheduler_worker, daemon=True)
-    t.start()
+    threading.Thread(target=auto_scheduler_worker, daemon=True).start()
 
 
 @app.get("/")
@@ -116,13 +128,15 @@ class RunReq(BaseModel):
 
 @app.post("/api/run")
 def trigger_pipeline(req: RunReq):
+    if trigger_github_workflow():
+        return {"ok": True, "message": "GitHub Cloud Pipeline Triggered! (Video 2-3 min me Telegram par aayegi)"}
+
     if pipeline_state["running"]:
         raise HTTPException(status_code=409, detail="Pipeline already running!")
 
     def _job():
         pipeline_state.update({"running": True, "step": 1, "message": "Scanning viral songs...", "last_error": None})
         try:
-            # Step progress ticks smoothly while main pipeline runs
             run_pipeline(req.url.strip() if req.url else None)
             pipeline_state.update({"running": False, "step": 6, "message": "Video Ready & Sent to Telegram!"})
         except Exception as e:
@@ -134,7 +148,7 @@ def trigger_pipeline(req: RunReq):
 
 
 class ActionReq(BaseModel):
-    action: str  # approve_post | approve_schedule | delete | regenerate | posted
+    action: str
 
 
 @app.post("/api/videos/{vid_id}/action")
@@ -164,9 +178,10 @@ def video_action(vid_id: int, req: ActionReq):
             conn.execute("DELETE FROM videos WHERE id = ?", (vid_id,))
             return {"ok": True, "message": "Video Deleted!"}
         elif req.action == "regenerate":
-            src_url = row["source_url"]
-            threading.Thread(target=run_pipeline, args=(src_url,), daemon=True).start()
-            return {"ok": True, "message": "Regenerating fresh version in background!"}
+            if trigger_github_workflow():
+                return {"ok": True, "message": "Regenerate triggered on GitHub Cloud!"}
+            threading.Thread(target=run_pipeline, args=(row["source_url"],), daemon=True).start()
+            return {"ok": True, "message": "Regenerating fresh version!"}
 
     raise HTTPException(status_code=400, detail="Unknown action")
 
@@ -183,15 +198,10 @@ def get_insights():
         "pending": pending,
         "scheduled": sched,
         "posted": posted,
-        "platforms_connected": {
-            "youtube": bool(os.getenv("YOUTUBE_CLIENT_ID")),
-            "instagram": bool(os.getenv("META_ACCESS_TOKEN")),
-            "facebook": bool(os.getenv("META_ACCESS_TOKEN")),
-        },
     }
 
 
 if __name__ == "__main__":
     import uvicorn
-    port = int(os.getenv("PORT", "8000"))
+    port = int(os.getenv("PORT", "7860"))
     uvicorn.run("server:app", host="0.0.0.0", port=port, reload=False)

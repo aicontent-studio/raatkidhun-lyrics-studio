@@ -7,7 +7,8 @@ from dotenv import load_dotenv
 load_dotenv()
 
 BASE_DIR = Path(os.getenv("BASE_DIR", ".")).resolve()
-DB_PATH = BASE_DIR / "app.db"
+IS_CLOUD_RO = bool(os.getenv("VERCEL"))
+DB_PATH = Path("/tmp/app.db") if IS_CLOUD_RO else (BASE_DIR / "app.db")
 
 
 def get_conn():
@@ -67,7 +68,6 @@ def log_video(song_title, source_url, mood, typography_style, hook_start, hook_e
 
 
 def get_recent_styles(limit=3):
-    """Pichle videos ke styles return karta hai taaki har video naye design me bane."""
     with get_conn() as conn:
         rows = conn.execute(
             "SELECT typography_style FROM videos ORDER BY id DESC LIMIT ?", (limit,)
