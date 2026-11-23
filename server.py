@@ -10,21 +10,29 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from database import init_db, get_conn, BASE_DIR
-from main import run_pipeline, ensure_extra_columns
-from modules.telegram_notifier import send_error_alert
 
 IST = timezone(timedelta(hours=5, minutes=30))
 POST_HOURS_IST = [6, 12, 18]  # 06:00 AM, 12:00 PM, 06:00 PM IST
+IS_VERCEL = bool(os.getenv("VERCEL"))
 
 app = FastAPI(title="RaatKiDhun 3D Lyric Studio")
-STATIC_DIR = BASE_DIR / "static"
-OUTPUT_DIR = Path("/tmp/output") if os.getenv("VERCEL") else (BASE_DIR / "output")
-STATIC_DIR.mkdir(parents=True, exist_ok=True)
+STATIC_DIR = Path(__file__).resolve().parent / "static"
+OUTPUT_DIR = Path("/tmp/output") if IS_VERCEL else (BASE_DIR / "output")
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 app.mount("/media", StaticFiles(directory=str(OUTPUT_DIR)), name="media")
 
 pipeline_state = {"running": False, "step": 0, "message": "Idle", "last_error": None}
+
+
+def ensure_extra_columns():
+    init_db()
+    with get_conn() as conn:
+        for col in ["seo_json TEXT", "thumb_path TEXT", "pov_hook TEXT", "scheduled_for TEXT"]:
+            try:
+                conn.execute(f"ALTER TABLE videos ADD COLUMN {col}")
+            except Exception:
+                pass
 
 
 def trigger_github_workflow() -> bool:
@@ -62,37 +70,24 @@ def next_open_slot_ist() -> str:
     return (now + timedelta(hours=6)).strftime("%Y-%m-%d %I:%M %p IST")
 
 
-def auto_scheduler_worker():
-    while True:
-        try:
-            init_db()
-            ensure_extra_columns()
-            now_utc = datetime.utcnow()
-            with get_conn() as conn:
-                pending = conn.execute(
-                    "SELECT id, created_at FROM videos WHERE status = 'AWAITING_APPROVAL'"
-                ).fetchall()
-                for row in pending:
-                    try:
-                        created = datetime.fromisoformat(row["created_at"])
-                        if (now_utc - created).total_seconds() >= 7200:
-                            slot = next_open_slot_ist()
-                            conn.execute(
-                                "UPDATE videos SET status = 'SCHEDULED', scheduled_for = ? WHERE id = ?",
-                                (slot, row["id"])
-                            )
-                    except Exception:
-                        pass
-        except Exception as e:
-            print(f"[Scheduler Loop Warning] {e}")
-        time.sleep(60)
-
-
-@app.on_event("startup")
-def on_startup():
-    init_db()
+def check_two_hour_auto_schedule():
     ensure_extra_columns()
-    threading.Thread(target=auto_scheduler_worker, daemon=True).start()
+    now_utc = datetime.utcnow()
+    with get_conn() as conn:
+        pending = conn.execute(
+            "SELECT id, created_at FROM videos WHERE status = 'AWAITING_APPROVAL'"
+        ).fetchall()
+        for row in pending:
+            try:
+                created = datetime.fromisoformat(row["created_at"])
+                if (now_utc - created).total_seconds() >= 7200:
+                    slot = next_open_slot_ist()
+                    conn.execute(
+                        "UPDATE videos SET status = 'SCHEDULED', scheduled_for = ? WHERE id = ?",
+                        (slot, row["id"])
+                    )
+            except Exception:
+                pass
 
 
 @app.get("/")
@@ -102,6 +97,7 @@ def home():
 
 @app.get("/api/videos")
 def list_videos():
+    check_two_hour_auto_schedule()
     with get_conn() as conn:
         rows = conn.execute("SELECT * FROM videos ORDER BY id DESC LIMIT 60").fetchall()
     items = []
@@ -131,10 +127,15 @@ def trigger_pipeline(req: RunReq):
     if trigger_github_workflow():
         return {"ok": True, "message": "GitHub Cloud Pipeline Triggered! (Video 2-3 min me Telegram par aayegi)"}
 
+    if IS_VERCEL:
+        raise HTTPException(status_code=500, detail="GITHUB_TOKEN ya GITHUB_REPO Vercel Env Variables me missing hai!")
+
     if pipeline_state["running"]:
         raise HTTPException(status_code=409, detail="Pipeline already running!")
 
     def _job():
+        from main import run_pipeline
+        from modules.telegram_notifier import send_error_alert
         pipeline_state.update({"running": True, "step": 1, "message": "Scanning viral songs...", "last_error": None})
         try:
             run_pipeline(req.url.strip() if req.url else None)
@@ -153,6 +154,7 @@ class ActionReq(BaseModel):
 
 @app.post("/api/videos/{vid_id}/action")
 def video_action(vid_id: int, req: ActionReq):
+    ensure_extra_columns()
     with get_conn() as conn:
         row = conn.execute("SELECT * FROM videos WHERE id = ?", (vid_id,)).fetchone()
         if not row:
@@ -180,6 +182,7 @@ def video_action(vid_id: int, req: ActionReq):
         elif req.action == "regenerate":
             if trigger_github_workflow():
                 return {"ok": True, "message": "Regenerate triggered on GitHub Cloud!"}
+            from main import run_pipeline
             threading.Thread(target=run_pipeline, args=(row["source_url"],), daemon=True).start()
             return {"ok": True, "message": "Regenerating fresh version!"}
 
@@ -188,17 +191,13 @@ def video_action(vid_id: int, req: ActionReq):
 
 @app.get("/api/insights")
 def get_insights():
+    ensure_extra_columns()
     with get_conn() as conn:
         total = conn.execute("SELECT COUNT(*) as c FROM videos").fetchone()["c"]
         pending = conn.execute("SELECT COUNT(*) as c FROM videos WHERE status='AWAITING_APPROVAL'").fetchone()["c"]
         sched = conn.execute("SELECT COUNT(*) as c FROM videos WHERE status='SCHEDULED'").fetchone()["c"]
         posted = conn.execute("SELECT COUNT(*) as c FROM videos WHERE status='POSTED'").fetchone()["c"]
-    return {
-        "total_videos": total,
-        "pending": pending,
-        "scheduled": sched,
-        "posted": posted,
-    }
+    return {"total_videos": total, "pending": pending, "scheduled": sched, "posted": posted}
 
 
 if __name__ == "__main__":
