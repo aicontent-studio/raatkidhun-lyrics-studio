@@ -46,7 +46,10 @@ def _prepare_cookies_file() -> Path | None:
 
 
 def download_audio(youtube_url: str, fallback_title: str = "") -> tuple[Path, str]:
-    """Tier 1: YouTube (Cookies + Deno) | Tier 2: Automatic Zero-Cookie SoundCloud Failover."""
+    """Tier 1: YouTube | Tier 2: Clean-Name SoundCloud | Tier 3: Viral Lo-Fi SoundCloud Pool (100% Cloud-Safe)."""
+    import random
+    import re
+
     out_mp3 = TEMP_DIR / "full_song.mp3"
     if out_mp3.exists():
         out_mp3.unlink()
@@ -58,41 +61,58 @@ def download_audio(youtube_url: str, fallback_title: str = "") -> tuple[Path, st
 
     title = fallback_title or "Trending Song"
 
-    # Tier 1: Try YouTube first
-    for client_name in (None, "web"):
+    # Tier 1: Try YouTube first (works on laptop & when Incognito cookies are fresh)
+    try:
+        dl_cmd = [
+            "yt-dlp", *base_args,
+            "-f", "bestaudio/best",
+            "-x", "--audio-format", "mp3", "--audio-quality", "5",
+            "--retries", "1",
+            "-o", str(TEMP_DIR / "full_song.%(ext)s"), youtube_url
+        ]
+        subprocess.run(dl_cmd, check=True)
+        if out_mp3.exists():
+            return out_mp3, title
+    except Exception:
+        print("      [YouTube Skipped] Switching to zero-cookie SoundCloud...")
+
+    # Tier 2: Clean 2-4 word song name on SoundCloud (strips "(Official Video) | Actors...")
+    short_name = re.sub(r"[\(\[].*?[\)\]]", "", title)
+    short_name = short_name.split("|")[0].split("-")[0]
+    short_name = " ".join(re.findall(r"[A-Za-z0-9]+", short_name))[:32].strip()
+
+    sc_queries = []
+    if len(short_name) >= 3:
+        sc_queries.append(f"scsearch1:{short_name}")
+    # Tier 3: Guaranteed trending Hindi/Punjabi Lo-Fi SoundCloud backups
+    backup_pool = [
+        "scsearch1:hindi lofi sad song",
+        "scsearch1:punjabi lofi romantic",
+        "scsearch1:arijit singh lofi",
+        "scsearch1:hindi romantic slowed reverb",
+    ]
+    random.shuffle(backup_pool)
+    sc_queries.extend(backup_pool)
+
+    for q in sc_queries:
         try:
-            extra = ["--extractor-args", f"youtube:player_client={client_name}"] if client_name else []
-            dl_cmd = [
-                "yt-dlp", *base_args, *extra,
-                "-f", "bestaudio/best",
+            print(f"      [SoundCloud] Fetching: '{q}'")
+            sc_title = subprocess.check_output(
+                ["yt-dlp", "--no-playlist", "--print", "%(title)s", q],
+                text=True, encoding="utf-8", errors="ignore"
+            ).strip()
+            subprocess.run([
+                "yt-dlp", "--no-playlist",
                 "-x", "--audio-format", "mp3", "--audio-quality", "5",
                 "--retries", "2",
-                "-o", str(TEMP_DIR / "full_song.%(ext)s"), youtube_url
-            ]
-            subprocess.run(dl_cmd, check=True)
+                "-o", str(TEMP_DIR / "full_song.%(ext)s"), q
+            ], check=True)
             if out_mp3.exists():
-                return out_mp3, title
+                return out_mp3, (sc_title.splitlines()[0] if sc_title else title)
         except Exception:
-            print(f"      [YouTube Failover] Mode '{client_name or 'default'}' blocked, trying backup...")
+            continue
 
-    # Tier 2: Zero-Cookie Lifetime SoundCloud Fallback (Never bot-blocked on GitHub Cloud!)
-    clean_q = " ".join(
-        w for w in (fallback_title or "hindi lofi song").replace("|", " ").replace("-", " ").split()
-        if w.isascii() and len(w) > 1
-    )[:55]
-    print(f"      [SoundCloud Backup] Zero-cookie download for: '{clean_q}'")
-    sc_cmd = [
-        "yt-dlp", "--no-playlist",
-        "-x", "--audio-format", "mp3", "--audio-quality", "5",
-        "--retries", "3",
-        "-o", str(TEMP_DIR / "full_song.%(ext)s"),
-        f"scsearch1:{clean_q}"
-    ]
-    subprocess.run(sc_cmd, check=True)
-    if out_mp3.exists():
-        return out_mp3, title
-
-    raise RuntimeError("Audio download failed on both YouTube and SoundCloud.")
+    raise RuntimeError("Audio download failed on all sources.")
 
 
 def pick_viral_hook_from_audio(audio_path: Path, song_title: str) -> dict:
