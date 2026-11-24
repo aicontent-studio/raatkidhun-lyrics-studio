@@ -1,51 +1,57 @@
-name: RaatKiDhun 3x Daily Auto-Poster (YT + IG + FB)
+name: RaatKiDhun Auto-Poster (3x Daily IST + Instant Approve)
 
 on:
-  workflow_dispatch:
   schedule:
-    # Exact IST Posting Slots (IST = UTC + 5:30):
-    - cron: '30 0 * * *'    # 06:00 AM IST
-    - cron: '30 6 * * *'    # 12:00 PM IST
-    - cron: '30 12 * * *'   # 06:00 PM IST
+    # 6:00 AM, 12:00 PM, 6:00 PM IST
+    - cron: '30 0,6,12 * * *'
+  workflow_dispatch:
+    inputs:
+      target_video_id:
+        description: 'Exact Video ID to post immediately (leave blank for scheduled slot)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: raatkidhun-poster
+  cancel-in-progress: false
 
 jobs:
-  auto-post-reels:
+  publish-reels:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-      - name: Setup Python 3.11
+      - name: Set up Python 3.11
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-
-      - name: Setup Deno
-        uses: denoland/setup-deno@v2
-
-      - name: Install FFmpeg & Fonts
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core fonts-liberation
+          cache: 'pip'
 
       - name: Install Python dependencies
         run: |
-          pip install --upgrade pip
+          python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Generate & Publish to YouTube + Instagram + Facebook
+      - name: Publish Exact Approved or Scheduled Video
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          YOUTUBE_COOKIES: ${{ secrets.YOUTUBE_COOKIES }}
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
           META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
-          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
-          BASE_DIR: ${{ github.workspace }}
-          SYNC_OFFSET_SEC: "-0.30"
-        run: python publish_scheduled.py
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPO: ${{ github.repository }}
+          TARGET_VIDEO_ID: ${{ github.event.inputs.target_video_id }}
+        run: |
+          python -c "import os, publish_scheduled; v=os.getenv('TARGET_VIDEO_ID','').strip(); publish_scheduled.run_scheduled_post(int(v) if v.isdigit() else None)"

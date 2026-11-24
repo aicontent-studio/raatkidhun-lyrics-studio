@@ -1,79 +1,66 @@
-name: RaatKiDhun 6x Daily Video Generator
+name: RaatKiDhun Monetize-Safe Video Generator (6x Daily IST)
 
 on:
+  schedule:
+    # 5:00 AM, 8:00 AM, 11:00 AM, 2:00 PM, 5:00 PM, 8:00 PM IST
+    - cron: '30 2,5,8,11,14,23 * * *'
   workflow_dispatch:
     inputs:
-      custom_url:
-        description: 'Optional YouTube URL'
-        required: false
-        default: ''
-      mood_override:
-        description: 'Mood (auto, sad, romantic, energetic, lofi)'
+      category:
+        description: 'Category (auto, shayari, late_night, mindset, micro_story)'
         required: false
         default: 'auto'
-      audio_vibe:
-        description: 'Audio Mode (original, slowed_reverb)'
+      content_mode:
+        description: 'Locked to monetize_safe'
         required: false
-        default: 'original'
-      sync_offset:
-        description: 'Sync offset seconds'
+        default: 'monetize_safe'
+      custom_url:
+        description: 'Ignored (Monetize-Safe Original Mode Only)'
         required: false
-        default: '-0.30'
-  schedule:
-    - cron: '30 23 * * *'   # 05:00 AM IST
-    - cron: '30 2 * * *'    # 08:00 AM IST
-    - cron: '30 5 * * *'    # 11:00 AM IST
-    - cron: '30 8 * * *'    # 02:00 PM IST
-    - cron: '30 11 * * *'   # 05:00 PM IST
-    - cron: '30 14 * * *'   # 08:00 PM IST
+        default: ''
 
 permissions:
   contents: write
 
+concurrency:
+  group: raatkidhun-generator
+  cancel-in-progress: false
+
 jobs:
-  generate-lyric-video:
+  generate-monetize-safe-reel:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-      - name: Setup Python 3.11
+      - name: Set up Python 3.11
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+          cache: 'pip'
 
-      - name: Setup Deno
-        uses: denoland/setup-deno@v2
-
-      - name: Install FFmpeg & Fonts
+      - name: Install FFmpeg & Typography Fonts
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core fonts-liberation
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core fonts-liberation fonts-noto-core fonts-freefont-ttf
 
       - name: Install Python dependencies
         run: |
-          pip install --upgrade pip
+          python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Run Auto Lyrics Video Pipeline
+      - name: Run 100% Monetize-Safe Original Video Pipeline
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          YOUTUBE_COOKIES: ${{ secrets.YOUTUBE_COOKIES }}
-          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
-          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
-          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPO: ${{ github.repository }}
-          BASE_DIR: ${{ github.workspace }}
-          SYNC_OFFSET_SEC: ${{ github.event.inputs.sync_offset || '-0.30' }}
-          MOOD_OVERRIDE: ${{ github.event.inputs.mood_override || 'auto' }}
-          AUDIO_VIBE: ${{ github.event.inputs.audio_vibe || 'original' }}
-        run: |
-          if [ -n "${{ github.event.inputs.custom_url }}" ]; then
-            python main.py "${{ github.event.inputs.custom_url }}"
-          else
-            python main.py
-          fi
+          CONTENT_MODE: 'monetize_safe'
+          MONETIZE_CATEGORY: ${{ github.event.inputs.category || 'auto' }}
+        run: python main.py
