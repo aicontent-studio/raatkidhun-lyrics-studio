@@ -21,12 +21,8 @@
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
   body {
     background: radial-gradient(circle at 15% 15%, #19133a 0%, #070812 55%, #04050c 100%);
-    color: var(--text);
-    min-height: 100vh;
-    overflow-x: hidden;
+    color: var(--text); min-height: 100vh; overflow-x: hidden;
   }
-
-  /* 3D Splash */
   #splash {
     position: fixed; inset: 0; z-index: 9999;
     background: radial-gradient(circle at center, #1f164a, #060710);
@@ -41,14 +37,9 @@
     box-shadow: 0 20px 60px rgba(139, 92, 246, 0.55);
     animation: float3d 1.6s ease-in-out infinite;
   }
-  @keyframes float3d {
-    0%,100% { transform: translateY(0) rotateY(0deg); }
-    50% { transform: translateY(-10px) rotateY(18deg); }
-  }
+  @keyframes float3d { 0%,100% { transform: translateY(0) rotateY(0deg); } 50% { transform: translateY(-10px) rotateY(18deg); } }
 
   .container { max-width: 1280px; margin: 0 auto; padding: 20px; }
-
-  /* Header & Tabs */
   header {
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
     gap: 14px; padding: 16px 22px; margin-bottom: 20px;
@@ -63,10 +54,10 @@
     display: grid; place-items: center; font-size: 22px;
     box-shadow: 0 6px 20px rgba(139,92,246,0.45);
   }
-  .brand h1 { font-size: 20px; letter-spacing: 0.3px; }
+  .brand h1 { font-size: 20px; }
   .brand span { font-size: 12px; color: var(--green); font-weight: 600; }
 
-  .nav-tabs { display: flex; gap: 10px; }
+  .nav-tabs, .sub-tabs { display: flex; flex-wrap: wrap; gap: 10px; }
   .btn-3d {
     border: none; cursor: pointer; font-weight: 700; font-size: 13px;
     padding: 10px 18px; border-radius: 13px; color: #fff;
@@ -84,24 +75,20 @@
   .btn-amber { background: linear-gradient(135deg, #f59e0b, #d97706); box-shadow: 0 4px 0 #92400e; }
   .btn-red { background: linear-gradient(135deg, #ef4444, #dc2626); box-shadow: 0 4px 0 #7f1d1d; }
   .btn-pink { background: linear-gradient(135deg, #ec4899, #db2777); box-shadow: 0 4px 0 #831843; }
+  .count-badge {
+    background: rgba(0,0,0,0.35); padding: 2px 8px; border-radius: 999px; font-size: 11px;
+  }
 
   .tab-panel { display: none; }
-  .tab-panel.active { display: block; animation: fadeIn 0.28s ease; }
+  .tab-panel.active { display: block; animation: fadeIn 0.25s ease; }
   @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
-  /* Card */
   .glass {
     background: var(--card); border: 1px solid var(--border);
     border-radius: 20px; padding: 20px; margin-bottom: 20px;
-    backdrop-filter: blur(18px);
-    box-shadow: 0 14px 36px rgba(0,0,0,0.4);
+    backdrop-filter: blur(18px); box-shadow: 0 14px 36px rgba(0,0,0,0.4);
   }
-
-  /* Session Banner */
-  .session-bar {
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-    gap: 12px; margin-bottom: 18px;
-  }
+  .session-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
   .pill {
     display: inline-flex; align-items: center; gap: 7px;
     padding: 6px 13px; border-radius: 999px; font-size: 12px; font-weight: 600;
@@ -111,127 +98,75 @@
   .dot.live { background: var(--cyan); animation: pulse 1s infinite; }
   @keyframes pulse { 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(1.5);opacity:0.5} }
 
-  /* 3D Music-Wave Pipeline */
-  .pipeline-wrap {
-    perspective: 1000px;
-    padding: 18px 10px;
-  }
-  .pipeline-track {
-    display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px;
-    align-items: center; position: relative;
-    transform: rotateX(8deg);
-  }
+  .pipeline-wrap { perspective: 1000px; padding: 16px 8px; }
+  .pipeline-track { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; transform: rotateX(8deg); }
   .step-node {
-    position: relative; text-align: center; padding: 14px 8px; border-radius: 16px;
+    text-align: center; padding: 14px 8px; border-radius: 16px;
     background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
     transition: all 0.35s ease;
   }
-  .step-node.done {
-    background: rgba(16, 185, 129, 0.14); border-color: rgba(16, 185, 129, 0.5);
-    box-shadow: 0 8px 22px rgba(16, 185, 129, 0.22);
-  }
+  .step-node.done { background: rgba(16,185,129,0.14); border-color: rgba(16,185,129,0.5); }
   .step-node.active {
     background: linear-gradient(145deg, rgba(139,92,246,0.35), rgba(6,182,212,0.28));
-    border-color: var(--cyan);
-    transform: translateY(-6px) scale(1.04);
+    border-color: var(--cyan); transform: translateY(-6px) scale(1.04);
     box-shadow: 0 14px 30px rgba(6,182,212,0.35);
   }
   .step-icon { font-size: 22px; margin-bottom: 6px; }
   .step-title { font-size: 12px; font-weight: 700; }
   .step-sub { font-size: 10px; color: var(--muted); margin-top: 2px; }
 
-  /* Music Equalizer Wave */
-  .music-wave {
-    display: flex; align-items: flex-end; justify-content: center;
-    gap: 5px; height: 34px; margin: 14px auto 4px;
-  }
-  .wave-bar {
-    width: 6px; border-radius: 6px; height: 8px;
-    background: linear-gradient(180deg, var(--cyan), var(--accent), var(--pink));
-    transition: height 0.2s ease;
-  }
+  .music-wave { display: flex; align-items: flex-end; justify-content: center; gap: 5px; height: 34px; margin: 14px auto 4px; }
+  .wave-bar { width: 6px; border-radius: 6px; height: 8px; background: linear-gradient(180deg, var(--cyan), var(--accent), var(--pink)); }
   .music-wave.running .wave-bar { animation: eq 0.9s ease-in-out infinite; }
   .wave-bar:nth-child(2n) { animation-delay: 0.15s; }
   .wave-bar:nth-child(3n) { animation-delay: 0.3s; }
   .wave-bar:nth-child(4n) { animation-delay: 0.45s; }
   @keyframes eq { 0%,100%{height:8px} 50%{height:32px} }
 
-  /* Controls */
-  .controls-row {
-    display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 14px;
-  }
-  select {
-    background: #14172d; color: #fff; border: 1px solid var(--border);
-    padding: 10px 14px; border-radius: 12px; font-size: 13px; font-weight: 600;
-  }
+  .controls-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 14px; }
+  select { background: #14172d; color: #fff; border: 1px solid var(--border); padding: 10px 14px; border-radius: 12px; font-size: 13px; font-weight: 600; }
 
-  /* Reels Grid */
-  .reels-grid {
-    display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 18px;
-  }
+  .reels-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 18px; margin-top: 16px; }
   .reel-card {
-    background: rgba(14, 17, 34, 0.9); border: 1px solid var(--border);
+    background: rgba(14, 17, 34, 0.92); border: 1px solid var(--border);
     border-radius: 18px; overflow: hidden; display: flex; flex-direction: column;
     box-shadow: 0 12px 28px rgba(0,0,0,0.45);
   }
-  .reel-video-wrap {
-    background: #000; position: relative; aspect-ratio: 9/14; max-height: 390px;
-    display: grid; place-items: center;
-  }
+  .reel-video-wrap { background: #000; aspect-ratio: 9/14; max-height: 390px; display: grid; place-items: center; }
   .reel-video-wrap video { width: 100%; height: 100%; object-fit: contain; background: #000; }
   .reel-body { padding: 14px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
   .reel-title { font-size: 15px; font-weight: 700; line-height: 1.35; }
   .reel-meta { display: flex; flex-wrap: wrap; gap: 6px; font-size: 11px; color: var(--muted); }
   .tag { padding: 3px 8px; border-radius: 8px; background: rgba(255,255,255,0.07); }
-  .status-pending { color: var(--amber); background: rgba(245,158,11,0.15); }
-  .status-scheduled { color: var(--cyan); background: rgba(6,182,212,0.15); }
-  .status-posted { color: var(--green); background: rgba(16,185,129,0.15); }
+  .status-pending { color: var(--amber); background: rgba(245,158,11,0.16); }
+  .status-scheduled { color: var(--cyan); background: rgba(6,182,212,0.16); }
+  .status-posted { color: var(--green); background: rgba(16,185,129,0.16); }
   .action-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: auto; }
   .action-grid .btn-3d { justify-content: center; padding: 9px 10px; font-size: 12px; }
   .action-grid .full { grid-column: span 2; }
 
-  /* Insights Dashboard (YouTube Studio Style) */
+  /* Insights */
   .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 18px; }
-  .kpi-card {
-    background: linear-gradient(145deg, rgba(26,30,60,0.9), rgba(14,17,35,0.9));
-    border: 1px solid var(--border); border-radius: 16px; padding: 16px;
-  }
+  .kpi-card { background: linear-gradient(145deg, rgba(26,30,60,0.9), rgba(14,17,35,0.9)); border: 1px solid var(--border); border-radius: 16px; padding: 16px; }
   .kpi-label { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
-  .kpi-val { font-size: 28px; font-weight: 800; letter-spacing: -0.5px; }
+  .kpi-val { font-size: 28px; font-weight: 800; }
   .kpi-sub { font-size: 11px; color: var(--cyan); margin-top: 4px; }
-
-  .platform-tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
   .progress-wrap { margin-top: 10px; }
-  .progress-bar {
-    height: 10px; border-radius: 999px; background: rgba(255,255,255,0.08);
-    overflow: hidden; margin-top: 6px;
-  }
+  .progress-bar { height: 10px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; margin-top: 6px; }
   .progress-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent), var(--cyan), var(--green)); }
-
-  .chart-bars {
-    display: flex; align-items: flex-end; gap: 10px; height: 150px;
-    padding: 12px 6px 4px; border-bottom: 1px solid rgba(255,255,255,0.1);
-    overflow-x: auto;
-  }
+  .chart-bars { display: flex; align-items: flex-end; gap: 10px; height: 150px; padding: 12px 6px 4px; border-bottom: 1px solid rgba(255,255,255,0.1); overflow-x: auto; }
   .bar-col { flex: 1; min-width: 48px; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; }
-  .bar-fill {
-    width: 100%; max-width: 38px; border-radius: 8px 8px 2px 2px;
-    background: linear-gradient(180deg, var(--cyan), var(--accent));
-    min-height: 6px; transition: height 0.5s ease;
-  }
-  .bar-num { font-size: 11px; font-weight: 700; color: #fff; }
+  .bar-fill { width: 100%; max-width: 38px; border-radius: 8px 8px 2px 2px; background: linear-gradient(180deg, var(--cyan), var(--accent)); min-height: 6px; }
+  .bar-num { font-size: 11px; font-weight: 700; }
   .bar-lbl { font-size: 10px; color: var(--muted); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 72px; }
-
   .table-wrap { overflow-x: auto; margin-top: 14px; }
   table { width: 100%; border-collapse: collapse; font-size: 13px; }
   th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid rgba(255,255,255,0.07); }
-  th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; }
+  th { color: var(--muted); font-size: 11px; text-transform: uppercase; }
   .vid-cell { display: flex; align-items: center; gap: 10px; max-width: 320px; }
   .vid-thumb { width: 44px; height: 44px; border-radius: 8px; object-fit: cover; background: #1e223d; flex-shrink: 0; }
   a.ext-link { color: var(--cyan); text-decoration: none; font-weight: 600; }
-  a.ext-link:hover { text-decoration: underline; }
 
-  /* 3D Modal Popup */
   #popup-overlay {
     position: fixed; inset: 0; background: rgba(4,5,12,0.72); backdrop-filter: blur(8px);
     display: none; align-items: center; justify-content: center; z-index: 9998; padding: 16px;
@@ -239,19 +174,13 @@
   #popup-overlay.show { display: flex; }
   .popup-box {
     max-width: 440px; width: 100%; padding: 24px; border-radius: 22px; text-align: center;
-    background: linear-gradient(160deg, #1b1f42, #0d1024);
-    border: 1px solid rgba(139,92,246,0.5);
+    background: linear-gradient(160deg, #1b1f42, #0d1024); border: 1px solid rgba(139,92,246,0.5);
     box-shadow: 0 24px 60px rgba(0,0,0,0.65);
-    animation: pop3d 0.25s ease;
   }
-  @keyframes pop3d { from { transform: scale(0.86) rotateX(14deg); opacity: 0; } to { transform: scale(1) rotateX(0); opacity: 1; } }
   .popup-icon { font-size: 40px; margin-bottom: 10px; }
   .popup-title { font-size: 18px; font-weight: 800; margin-bottom: 8px; }
   .popup-msg { font-size: 13px; color: #d1d5db; line-height: 1.5; margin-bottom: 18px; word-break: break-word; }
-
-  @media (max-width: 820px) {
-    .pipeline-track { grid-template-columns: repeat(2, 1fr); transform: none; }
-  }
+  @media (max-width: 820px) { .pipeline-track { grid-template-columns: repeat(2, 1fr); transform: none; } }
 </style>
 </head>
 <body>
@@ -259,7 +188,7 @@
 <div id="splash">
   <div class="splash-orb">🌙</div>
   <h2 style="margin-top:16px;font-size:24px;">RaatKiDhun Studio</h2>
-  <p style="color:#a78bfa;font-size:13px;margin-top:6px;">100% Monetize-Safe AI Reels Engine & Live Insights</p>
+  <p style="color:#a78bfa;font-size:13px;margin-top:6px;">Charon Voice • 100% Monetize-Safe Reels & Live Insights</p>
 </div>
 
 <div class="container">
@@ -268,16 +197,15 @@
       <div class="brand-badge">🌙</div>
       <div>
         <h1>RaatKiDhun Studio</h1>
-        <span>● 100% Monetize-Safe Original Mode</span>
+        <span>● Charon Voice • 100% Monetize-Safe Mode</span>
       </div>
     </div>
     <div class="nav-tabs">
-      <button class="btn-3d active" id="tab-studio-btn" onclick="switchTab('studio')">🎬 Studio &amp; Pipeline</button>
+      <button class="btn-3d active" id="tab-studio-btn" onclick="switchTab('studio')">🎬 Studio &amp; Queue</button>
       <button class="btn-3d" id="tab-insights-btn" onclick="switchTab('insights')">📊 Live Insights</button>
     </div>
   </header>
 
-  <!-- ==================== STUDIO TAB ==================== -->
   <section id="tab-studio" class="tab-panel active">
     <div class="glass">
       <div class="session-bar">
@@ -291,12 +219,12 @@
 
       <div class="pipeline-wrap">
         <div class="pipeline-track" id="pipeline-steps">
-          <div class="step-node" data-step="1"><div class="step-icon">🧠</div><div class="step-title">1. Script &amp; POV</div><div class="step-sub">Original Hook</div></div>
-          <div class="step-node" data-step="2"><div class="step-icon">🎙️</div><div class="step-title">2. Voice &amp; Beat</div><div class="step-sub">Copyright-Free</div></div>
-          <div class="step-node" data-step="3"><div class="step-icon">✨</div><div class="step-title">3. Kinetic Text</div><div class="step-sub">Multi-Font Sync</div></div>
+          <div class="step-node" data-step="1"><div class="step-icon">🧠</div><div class="step-title">1. Script &amp; POV</div><div class="step-sub">Original Hinglish</div></div>
+          <div class="step-node" data-step="2"><div class="step-icon">🎙️</div><div class="step-title">2. Charon Voice</div><div class="step-sub">+ Lo-Fi Beat</div></div>
+          <div class="step-node" data-step="3"><div class="step-icon">✨</div><div class="step-title">3. Kinetic Text</div><div class="step-sub">Synced Fonts</div></div>
           <div class="step-node" data-step="4"><div class="step-icon">🎨</div><div class="step-title">4. Anime Render</div><div class="step-sub">Unique Scenes</div></div>
-          <div class="step-node" data-step="5"><div class="step-icon">📲</div><div class="step-title">5. Cloud Preview</div><div class="step-sub">Telegram + Web</div></div>
-          <div class="step-node" data-step="6"><div class="step-icon">🚀</div><div class="step-title">6. Ready to Post</div><div class="step-sub">YT • IG • FB</div></div>
+          <div class="step-node" data-step="5"><div class="step-icon">📲</div><div class="step-title">5. Cloud Sync</div><div class="step-sub">Telegram + Web</div></div>
+          <div class="step-node" data-step="6"><div class="step-icon">🚀</div><div class="step-title">6. Ready</div><div class="step-sub">YT • IG • FB</div></div>
         </div>
         <div class="music-wave" id="music-wave">
           <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
@@ -320,10 +248,21 @@
       </div>
     </div>
 
+    <!-- 3 SEPARATE SECTIONS: PENDING | SCHEDULED | POSTED -->
     <div class="glass">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px;">
-        <h3>🎞️ Generated Reels Queue (Playable Preview)</h3>
-        <span style="font-size:12px;color:var(--muted);">Auto-schedules in 2 hrs if untouched • Slots: 6 AM, 12 PM, 6 PM IST</span>
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+        <div class="sub-tabs">
+          <button class="btn-3d active" id="qtab-pending" onclick="switchQueueSection('pending')">
+            ⏳ Pending <span class="count-badge" id="cnt-pending">0</span>
+          </button>
+          <button class="btn-3d" id="qtab-scheduled" onclick="switchQueueSection('scheduled')">
+            📅 Scheduled <span class="count-badge" id="cnt-scheduled">0</span>
+          </button>
+          <button class="btn-3d" id="qtab-posted" onclick="switchQueueSection('posted')">
+            ✅ Posted <span class="count-badge" id="cnt-posted">0</span>
+          </button>
+        </div>
+        <span style="font-size:12px;color:var(--muted);">Pending reels auto-move to Scheduled after 2 hrs • Post slots: 6 AM, 12 PM, 6 PM IST</span>
       </div>
       <div class="reels-grid" id="reels-grid">
         <p style="color:var(--muted);font-size:13px;">Loading reels...</p>
@@ -331,37 +270,36 @@
     </div>
   </section>
 
-  <!-- ==================== LIVE INSIGHTS TAB ==================== -->
+  <!-- LIVE INSIGHTS TAB -->
   <section id="tab-insights" class="tab-panel">
     <div class="glass">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px;">
         <div>
           <h2>📊 Real-Time Multi-Platform Insights</h2>
-          <p style="font-size:12px;color:var(--muted);margin-top:3px;">Live data directly from YouTube Data API, Instagram Graph API &amp; Facebook Page API • Updated: <span id="ins-updated">--</span></p>
+          <p style="font-size:12px;color:var(--muted);margin-top:3px;">Live YouTube, Instagram &amp; Facebook Studio Analytics • Updated: <span id="ins-updated">--</span></p>
         </div>
         <button class="btn-3d btn-primary" onclick="loadInsights(true)">🔄 Refresh Live Insights</button>
       </div>
 
       <div class="kpi-grid">
         <div class="kpi-card"><div class="kpi-label">Total Combined Audience</div><div class="kpi-val" id="ov-aud">--</div><div class="kpi-sub">YT Subs + IG &amp; FB Followers</div></div>
-        <div class="kpi-card"><div class="kpi-label">Total Combined Views</div><div class="kpi-val" id="ov-views">--</div><div class="kpi-sub">Across all connected platforms</div></div>
+        <div class="kpi-card"><div class="kpi-label">Total Combined Views</div><div class="kpi-val" id="ov-views">--</div><div class="kpi-sub">Across all platforms</div></div>
         <div class="kpi-card"><div class="kpi-label">Total Published Videos</div><div class="kpi-val" id="ov-vids">--</div><div class="kpi-sub">Shorts + Reels</div></div>
       </div>
 
-      <div class="platform-tabs">
+      <div class="sub-tabs" style="margin-bottom:16px;">
         <button class="btn-3d active" id="ptab-yt" onclick="switchPlatform('youtube')">▶ YouTube Studio</button>
         <button class="btn-3d" id="ptab-ig" onclick="switchPlatform('instagram')">📸 Instagram Reels</button>
         <button class="btn-3d" id="ptab-fb" onclick="switchPlatform('facebook')">📘 Facebook Reels</button>
       </div>
 
       <div id="platform-detail">
-        <p style="color:var(--muted);font-size:13px;">Click Refresh or wait while live analytics load...</p>
+        <p style="color:var(--muted);font-size:13px;">Loading live analytics...</p>
       </div>
     </div>
   </section>
 </div>
 
-<!-- 3D Popup -->
 <div id="popup-overlay" onclick="closePopup()">
   <div class="popup-box" onclick="event.stopPropagation()">
     <div class="popup-icon" id="pop-icon">✨</div>
@@ -372,6 +310,8 @@
 </div>
 
 <script>
+let queueCache = [];
+let currentQueueSection = 'pending';
 let insightsCache = null;
 let currentPlatform = 'youtube';
 
@@ -380,8 +320,7 @@ setTimeout(() => document.getElementById('splash').classList.add('hide'), 1400);
 function playTone(freq = 520) {
   try {
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
+    const osc = ctx.createOscillator(); const gain = ctx.createGain();
     osc.type = 'sine'; osc.frequency.value = freq;
     gain.gain.setValueAtTime(0.08, ctx.currentTime);
     gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
@@ -408,11 +347,96 @@ function switchTab(tab) {
   if (tab === 'insights' && !insightsCache) loadInsights(false);
 }
 
+function switchQueueSection(sec) {
+  playTone(580);
+  currentQueueSection = sec;
+  ['pending', 'scheduled', 'posted'].forEach(s => {
+    document.getElementById('qtab-' + s).classList.toggle('active', s === sec);
+  });
+  renderQueueSection();
+}
+
 function fmtNum(n) {
   n = Number(n || 0);
   if (n >= 1e6) return (n / 1e6).toFixed(2) + 'M';
   if (n >= 1e3) return (n / 1e3).toFixed(1) + 'K';
   return n.toLocaleString();
+}
+
+function autoCountdownLabel(it) {
+  const ref = it.auto_schedule_at || it.created_at;
+  if (!ref) return '';
+  const target = it.auto_schedule_at ? new Date(ref).getTime() : (new Date(ref).getTime() + 7200000);
+  const diffMin = Math.max(0, Math.round((target - Date.now()) / 60000));
+  if (diffMin <= 0) return '⏳ Auto-scheduling now...';
+  const h = Math.floor(diffMin / 60), m = diffMin % 60;
+  return `⏳ Auto-schedule in ${h}h ${m}m`;
+}
+
+function renderQueueSection() {
+  const grid = document.getElementById('reels-grid');
+  const pending = queueCache.filter(x => !['scheduled', 'posted', 'posting'].includes((x.status || 'pending').toLowerCase()));
+  const scheduled = queueCache.filter(x => ['scheduled', 'posting'].includes((x.status || '').toLowerCase()));
+  const posted = queueCache.filter(x => (x.status || '').toLowerCase() === 'posted');
+
+  document.getElementById('cnt-pending').textContent = pending.length;
+  document.getElementById('cnt-scheduled').textContent = scheduled.length;
+  document.getElementById('cnt-posted').textContent = posted.length;
+
+  const list = currentQueueSection === 'pending' ? pending : (currentQueueSection === 'scheduled' ? scheduled : posted);
+  if (!list.length) {
+    const emptyMsg = {
+      pending: 'Abhi koi Pending reel nahi hai — upar <strong>Generate Monetize-Safe Reel</strong> click karo!',
+      scheduled: 'Abhi koi Scheduled reel nahi hai. Pending reels 2 ghante me auto-schedule ho jati hain.',
+      posted: 'Abhi koi Posted reel history me nahi hai.'
+    }[currentQueueSection];
+    grid.innerHTML = `<p style="color:var(--muted);font-size:13px;">${emptyMsg}</p>`;
+    return;
+  }
+
+  grid.innerHTML = list.map(it => {
+    const st = (it.status || 'pending').toLowerCase();
+    const mediaHtml = it.telegram_file_id
+      ? `<video controls playsinline preload="metadata" src="/api/media/${encodeURIComponent(it.telegram_file_id)}"></video>`
+      : `<div style="padding:20px;text-align:center;color:var(--muted);font-size:12px;">Preview on Telegram</div>`;
+
+    let badge = '';
+    if (st === 'pending') badge = `<span class="tag status-pending">${autoCountdownLabel(it)}</span>`;
+    else if (st === 'scheduled' && it.scheduled_for) badge = `<span class="tag status-scheduled">📅 ${it.scheduled_for.slice(0,16).replace('T',' ')} IST</span>`;
+    else if (st === 'posting') badge = `<span class="tag status-scheduled">🚀 Posting Live...</span>`;
+    else if (st === 'posted') badge = `<span class="tag status-posted">✅ LIVE POSTED</span>`;
+
+    let buttons = '';
+    if (currentQueueSection === 'pending') {
+      buttons = `
+        <button class="btn-3d btn-green" onclick="doAction('${it.id}','post')">🚀 Approve &amp; Post</button>
+        <button class="btn-3d btn-amber" onclick="doAction('${it.id}','schedule')">📅 Approve &amp; Schedule</button>
+        <button class="btn-3d btn-pink" onclick="doAction('${it.id}','regenerate')">🔁 Regenerate</button>
+        <button class="btn-3d btn-red" onclick="doAction('${it.id}','delete')">🗑️ Delete</button>
+        <button class="btn-3d full" onclick="doAction('${it.id}','posted')">✅ Posted</button>`;
+    } else if (currentQueueSection === 'scheduled') {
+      buttons = `
+        <button class="btn-3d btn-green" onclick="doAction('${it.id}','post')">🚀 Post Now</button>
+        <button class="btn-3d btn-red" onclick="doAction('${it.id}','delete')">🗑️ Delete</button>
+        <button class="btn-3d full" onclick="doAction('${it.id}','posted')">✅ Mark Posted</button>`;
+    } else {
+      buttons = `<button class="btn-3d btn-red full" onclick="doAction('${it.id}','delete')">🗑️ Delete from History</button>`;
+    }
+
+    return `
+    <div class="reel-card">
+      <div class="reel-video-wrap">${mediaHtml}</div>
+      <div class="reel-body">
+        <div class="reel-title">${it.title || it.song_title || 'RaatKiDhun Reel'}</div>
+        <div class="reel-meta">
+          ${badge}
+          <span class="tag">${it.category || 'monetize_safe'}</span>
+          <span class="tag">${it.duration ? it.duration + 's' : '30s'}</span>
+        </div>
+        <div class="action-grid">${buttons}</div>
+      </div>
+    </div>`;
+  }).join('');
 }
 
 async function pollPipeline() {
@@ -428,12 +452,10 @@ async function pollPipeline() {
     const wave = document.getElementById('music-wave');
     const title = document.getElementById('session-title');
     if (d.active) {
-      dot.classList.add('live');
-      wave.classList.add('running');
+      dot.classList.add('live'); wave.classList.add('running');
       title.textContent = 'LIVE: ' + (d.session_name || 'Generating Reel...');
     } else {
-      dot.classList.remove('live');
-      wave.classList.remove('running');
+      dot.classList.remove('live'); wave.classList.remove('running');
       title.textContent = d.conclusion === 'success' ? 'Last Session Completed ✓' : 'Engine Ready';
     }
     const step = Number(d.step || 0);
@@ -450,20 +472,14 @@ async function startGenerate() {
   const category = document.getElementById('category-select').value;
   try {
     const r = await fetch('/api/generate', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ category, content_mode: 'monetize_safe' })
     });
     const d = await r.json();
-    if (!r.ok) {
-      showPopup('❌', 'Cloud Engine Error', d.detail || 'Could not start cloud engine.');
-      return;
-    }
-    showPopup('🚀', 'Cloud Engine Started', '100% Monetize-Safe reel generation shuru ho gaya hai (~90 sec me Telegram & yahan playable aa jayega).');
+    if (!r.ok) return showPopup('❌', 'Cloud Engine Error', d.detail || 'Could not start cloud engine.');
+    showPopup('🚀', 'Cloud Engine Started', 'Charon Voice + Synced Kinetic Text reel ban rahi hai (~90 sec me Pending section me aa jayegi).');
     setTimeout(pollPipeline, 3000);
-  } catch (e) {
-    showPopup('❌', 'Network Error', String(e));
-  }
+  } catch (e) { showPopup('❌', 'Network Error', String(e)); }
 }
 
 async function stopCloudEngine() {
@@ -477,53 +493,21 @@ async function stopCloudEngine() {
 }
 
 async function loadQueue(notify = false) {
-  const grid = document.getElementById('reels-grid');
   try {
     const r = await fetch('/api/queue');
     const d = await r.json();
-    const items = d.items || [];
-    if (!items.length) {
-      grid.innerHTML = '<p style="color:var(--muted);font-size:13px;">Abhi queue khali hai — upar <strong>Generate Monetize-Safe Reel</strong> click karo!</p>';
-      return;
-    }
-    grid.innerHTML = items.map(it => {
-      const st = (it.status || 'pending').toLowerCase();
-      const mediaHtml = it.telegram_file_id
-        ? `<video controls playsinline preload="metadata" src="/api/media/${encodeURIComponent(it.telegram_file_id)}"></video>`
-        : `<div style="padding:20px;text-align:center;color:var(--muted);font-size:12px;">Preview available on Telegram</div>`;
-      const schedTxt = it.scheduled_for ? `⏰ ${it.scheduled_for.slice(0,16).replace('T',' ')}` : '';
-      return `
-      <div class="reel-card">
-        <div class="reel-video-wrap">${mediaHtml}</div>
-        <div class="reel-body">
-          <div class="reel-title">${it.title || it.song_title || 'RaatKiDhun Reel'}</div>
-          <div class="reel-meta">
-            <span class="tag status-${st}">${st.toUpperCase()}</span>
-            <span class="tag">${it.category || 'monetize_safe'}</span>
-            <span class="tag">${it.duration ? it.duration + 's' : '30s'}</span>
-            ${schedTxt ? `<span class="tag">${schedTxt}</span>` : ''}
-          </div>
-          <div class="action-grid">
-            <button class="btn-3d btn-green" onclick="doAction('${it.id}','post')">🚀 Approve &amp; Post</button>
-            <button class="btn-3d btn-amber" onclick="doAction('${it.id}','schedule')">📅 Approve &amp; Schedule</button>
-            <button class="btn-3d btn-pink" onclick="doAction('${it.id}','regenerate')">🔁 Regenerate</button>
-            <button class="btn-3d btn-red" onclick="doAction('${it.id}','delete')">🗑️ Delete</button>
-            <button class="btn-3d full" onclick="doAction('${it.id}','posted')">✅ Mark Posted</button>
-          </div>
-        </div>
-      </div>`;
-    }).join('');
-    if (notify) showPopup('✅', 'Queue Synced', `${items.length} reel(s) loaded.`);
+    queueCache = d.items || [];
+    renderQueueSection();
+    if (notify) showPopup('✅', 'Queue Synced', `${queueCache.length} total reel(s) loaded.`);
   } catch (e) {
-    grid.innerHTML = `<p style="color:var(--red);">Queue load error: ${e}</p>`;
+    document.getElementById('reels-grid').innerHTML = `<p style="color:var(--red);">Queue load error: ${e}</p>`;
   }
 }
 
 async function doAction(id, action) {
   try {
     const r = await fetch(`/api/video/${encodeURIComponent(id)}/action`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ action })
     });
     const d = await r.json();
@@ -547,14 +531,11 @@ async function loadInsights(notify = false) {
     document.getElementById('ov-vids').textContent = fmtNum(d.overview?.total_videos);
     renderPlatform(currentPlatform);
     if (notify) showPopup('📊', 'Live Insights Updated', 'YouTube, Instagram & Facebook stats refreshed.');
-  } catch (e) {
-    box.innerHTML = `<p style="color:var(--red);">Insights fetch failed: ${e}</p>`;
-  }
+  } catch (e) { box.innerHTML = `<p style="color:var(--red);">Insights fetch failed: ${e}</p>`; }
 }
 
 function switchPlatform(p) {
-  playTone(580);
-  currentPlatform = p;
+  playTone(580); currentPlatform = p;
   document.getElementById('ptab-yt').classList.toggle('active', p === 'youtube');
   document.getElementById('ptab-ig').classList.toggle('active', p === 'instagram');
   document.getElementById('ptab-fb').classList.toggle('active', p === 'facebook');
@@ -565,109 +546,41 @@ function renderPlatform(p) {
   const box = document.getElementById('platform-detail');
   const data = insightsCache?.[p];
   if (!data || !data.connected) {
-    box.innerHTML = `
-      <div class="kpi-card" style="border-color:rgba(239,68,68,0.45);">
-        <h3 style="color:var(--red);margin-bottom:6px;">⚠️ ${p.toUpperCase()} Not Connected</h3>
-        <p style="font-size:13px;color:#d1d5db;">${data?.error || 'Credentials missing or expired in Vercel Environment Variables.'}</p>
-      </div>`;
+    box.innerHTML = `<div class="kpi-card" style="border-color:rgba(239,68,68,0.45);"><h3 style="color:var(--red);margin-bottom:6px;">⚠️ ${p.toUpperCase()} Not Connected</h3><p style="font-size:13px;color:#d1d5db;">${data?.error || 'Credentials missing in Vercel Env.'}</p></div>`;
     return;
   }
-
-  let kpis = '';
-  let extra = '';
+  let kpis = '', extra = '';
   if (p === 'youtube') {
     const m = data.monetization || {};
     kpis = `
       <div class="kpi-card"><div class="kpi-label">Channel</div><div class="kpi-val" style="font-size:20px;">${data.name}</div><div class="kpi-sub">YouTube Shorts</div></div>
       <div class="kpi-card"><div class="kpi-label">Subscribers</div><div class="kpi-val">${fmtNum(data.subscribers)}</div><div class="kpi-sub">Target: 1,000 YPP</div></div>
       <div class="kpi-card"><div class="kpi-label">Total Channel Views</div><div class="kpi-val">${fmtNum(data.total_views)}</div><div class="kpi-sub">Avg ${fmtNum(data.avg_views)} / video</div></div>
-      <div class="kpi-card"><div class="kpi-label">Avg Engagement Rate</div><div class="kpi-val">${data.avg_engagement}%</div><div class="kpi-sub">${data.video_count} total videos</div></div>
-    `;
+      <div class="kpi-card"><div class="kpi-label">Avg Engagement</div><div class="kpi-val">${data.avg_engagement}%</div><div class="kpi-sub">${data.video_count} videos</div></div>`;
     extra = `
       <div class="kpi-card" style="margin-bottom:16px;">
-        <h4 style="margin-bottom:10px;">💰 YouTube Partner Program (YPP) Monetization Tracker</h4>
-        <div class="progress-wrap">
-          <div style="display:flex;justify-content:space-between;font-size:12px;"><span>Subscribers (${fmtNum(m.subs_current)} / 1,000)</span><strong>${m.subs_pct || 0}%</strong></div>
-          <div class="progress-bar"><div class="progress-fill" style="width:${m.subs_pct || 0}%"></div></div>
-        </div>
-        <div class="progress-wrap">
-          <div style="display:flex;justify-content:space-between;font-size:12px;"><span>Shorts Views (${fmtNum(m.views_current)} / 10M in 90d)</span><strong>${m.views_pct || 0}%</strong></div>
-          <div class="progress-bar"><div class="progress-fill" style="width:${m.views_pct || 0}%"></div></div>
-        </div>
+        <h4 style="margin-bottom:10px;">💰 YouTube Partner Program (YPP) Tracker</h4>
+        <div class="progress-wrap"><div style="display:flex;justify-content:space-between;font-size:12px;"><span>Subscribers (${fmtNum(m.subs_current)} / 1,000)</span><strong>${m.subs_pct || 0}%</strong></div><div class="progress-bar"><div class="progress-fill" style="width:${m.subs_pct || 0}%"></div></div></div>
+        <div class="progress-wrap"><div style="display:flex;justify-content:space-between;font-size:12px;"><span>Shorts Views (${fmtNum(m.views_current)} / 10M)</span><strong>${m.views_pct || 0}%</strong></div><div class="progress-bar"><div class="progress-fill" style="width:${m.views_pct || 0}%"></div></div></div>
       </div>`;
   } else if (p === 'instagram') {
     kpis = `
-      <div class="kpi-card"><div class="kpi-label">Instagram Account</div><div class="kpi-val" style="font-size:20px;">@${data.name}</div><div class="kpi-sub">${data.media_count} total posts</div></div>
+      <div class="kpi-card"><div class="kpi-label">Instagram</div><div class="kpi-val" style="font-size:20px;">@${data.name}</div><div class="kpi-sub">${data.media_count} posts</div></div>
       <div class="kpi-card"><div class="kpi-label">Followers</div><div class="kpi-val">${fmtNum(data.followers)}</div><div class="kpi-sub">Following ${fmtNum(data.following)}</div></div>
-      <div class="kpi-card"><div class="kpi-label">Recent 10 Reels Views</div><div class="kpi-val">${fmtNum(data.recent_views)}</div><div class="kpi-sub">Reach: ${fmtNum(data.recent_reach)}</div></div>
-      <div class="kpi-card"><div class="kpi-label">Avg Engagement Rate</div><div class="kpi-val">${data.avg_engagement}%</div><div class="kpi-sub">${fmtNum(data.recent_likes)} likes • ${fmtNum(data.recent_comments)} comments</div></div>
-    `;
+      <div class="kpi-card"><div class="kpi-label">Recent 10 Views</div><div class="kpi-val">${fmtNum(data.recent_views)}</div><div class="kpi-sub">Reach: ${fmtNum(data.recent_reach)}</div></div>
+      <div class="kpi-card"><div class="kpi-label">Avg Engagement</div><div class="kpi-val">${data.avg_engagement}%</div><div class="kpi-sub">${fmtNum(data.recent_likes)} likes</div></div>`;
   } else {
     kpis = `
       <div class="kpi-card"><div class="kpi-label">Facebook Page</div><div class="kpi-val" style="font-size:20px;">${data.name}</div><div class="kpi-sub">Facebook Reels</div></div>
-      <div class="kpi-card"><div class="kpi-label">Page Followers</div><div class="kpi-val">${fmtNum(data.followers)}</div><div class="kpi-sub">${fmtNum(data.fans)} page likes</div></div>
-      <div class="kpi-card"><div class="kpi-label">Recent 10 Reels Views</div><div class="kpi-val">${fmtNum(data.recent_views)}</div><div class="kpi-sub">${data.video_count} recent videos</div></div>
-      <div class="kpi-card"><div class="kpi-label">Avg Engagement Rate</div><div class="kpi-val">${data.avg_engagement}%</div><div class="kpi-sub">${fmtNum(data.recent_likes)} likes • ${fmtNum(data.recent_comments)} comments</div></div>
-    `;
+      <div class="kpi-card"><div class="kpi-label">Followers</div><div class="kpi-val">${fmtNum(data.followers)}</div><div class="kpi-sub">${fmtNum(data.fans)} likes</div></div>
+      <div class="kpi-card"><div class="kpi-label">Recent 10 Views</div><div class="kpi-val">${fmtNum(data.recent_views)}</div><div class="kpi-sub">${data.video_count} videos</div></div>
+      <div class="kpi-card"><div class="kpi-label">Avg Engagement</div><div class="kpi-val">${data.avg_engagement}%</div><div class="kpi-sub">${fmtNum(data.recent_likes)} likes</div></div>`;
   }
-
   const vids = data.videos || [];
   const maxV = Math.max(1, ...vids.map(v => Number(v.views || 0)));
-  const chartHtml = vids.length ? `
-    <div class="kpi-card" style="margin-bottom:16px;">
-      <h4 style="margin-bottom:6px;">📈 Recent Videos Views Chart</h4>
-      <div class="chart-bars">
-        ${vids.slice(0, 10).map(v => {
-          const pct = Math.max(6, Math.round((Number(v.views || 0) / maxV) * 100));
-          return `<div class="bar-col"><div class="bar-num">${fmtNum(v.views)}</div><div class="bar-fill" style="height:${pct}%"></div><div class="bar-lbl" title="${v.title}">${v.title}</div></div>`;
-        }).join('')}
-      </div>
-    </div>` : '';
-
-  const rowsHtml = vids.length ? vids.map(v => `
-    <tr>
-      <td>
-        <div class="vid-cell">
-          ${v.thumbnail ? `<img class="vid-thumb" src="${v.thumbnail}" alt="">` : `<div class="vid-thumb"></div>`}
-          <div>
-            <div style="font-weight:600;line-height:1.3;">${v.title}</div>
-            <div style="font-size:11px;color:var(--muted);">${v.published_at || ''}</div>
-          </div>
-        </div>
-      </td>
-      <td><strong>${fmtNum(v.views)}</strong></td>
-      <td>${fmtNum(v.likes)}</td>
-      <td>${fmtNum(v.comments)}</td>
-      ${p === 'instagram' ? `<td>${fmtNum(v.saved)} / ${fmtNum(v.shares)}</td>` : ''}
-      <td><span class="tag">${v.engagement}%</span></td>
-      <td>${v.url ? `<a class="ext-link" href="${v.url}" target="_blank">Watch ↗</a>` : '--'}</td>
-    </tr>
-  `).join('') : `<tr><td colspan="7" style="color:var(--muted);">Abhi is platform par koi recent video data nahi mila.</td></tr>`;
-
-  box.innerHTML = `
-    <div class="kpi-grid">${kpis}</div>
-    ${extra}
-    ${chartHtml}
-    <div class="kpi-card">
-      <h4>🎬 Recent Content Performance</h4>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Video / Reel</th>
-              <th>Views</th>
-              <th>Likes</th>
-              <th>Comments</th>
-              ${p === 'instagram' ? '<th>Saves / Shares</th>' : ''}
-              <th>Engagement</th>
-              <th>Link</th>
-            </tr>
-          </thead>
-          <tbody>${rowsHtml}</tbody>
-        </table>
-      </div>
-    </div>
-  `;
+  const chartHtml = vids.length ? `<div class="kpi-card" style="margin-bottom:16px;"><h4 style="margin-bottom:6px;">📈 Recent Views Chart</h4><div class="chart-bars">${vids.slice(0,10).map(v => `<div class="bar-col"><div class="bar-num">${fmtNum(v.views)}</div><div class="bar-fill" style="height:${Math.max(6,Math.round((Number(v.views||0)/maxV)*100))}%"></div><div class="bar-lbl" title="${v.title}">${v.title}</div></div>`).join('')}</div></div>` : '';
+  const rowsHtml = vids.length ? vids.map(v => `<tr><td><div class="vid-cell">${v.thumbnail ? `<img class="vid-thumb" src="${v.thumbnail}" alt="">` : `<div class="vid-thumb"></div>`}<div><div style="font-weight:600;">${v.title}</div><div style="font-size:11px;color:var(--muted);">${v.published_at || ''}</div></div></div></td><td><strong>${fmtNum(v.views)}</strong></td><td>${fmtNum(v.likes)}</td><td>${fmtNum(v.comments)}</td>${p==='instagram'?`<td>${fmtNum(v.saved)} / ${fmtNum(v.shares)}</td>`:''}<td><span class="tag">${v.engagement}%</span></td><td>${v.url?`<a class="ext-link" href="${v.url}" target="_blank">Watch ↗</a>`:'--'}</td></tr>`).join('') : `<tr><td colspan="7" style="color:var(--muted);">No recent videos yet.</td></tr>`;
+  box.innerHTML = `<div class="kpi-grid">${kpis}</div>${extra}${chartHtml}<div class="kpi-card"><h4>🎬 Recent Content Performance</h4><div class="table-wrap"><table><thead><tr><th>Video</th><th>Views</th><th>Likes</th><th>Comments</th>${p==='instagram'?'<th>Saves/Shares</th>':''}<th>Engagement</th><th>Link</th></tr></thead><tbody>${rowsHtml}</tbody></table></div></div>`;
 }
 
 loadQueue(false);

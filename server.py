@@ -137,8 +137,34 @@ def api_health():
 @app.get("/api/queue")
 def get_queue():
     try:
-        items, _ = load_cloud_queue()
+        items, sha = load_cloud_queue()
         items = items if isinstance(items, list) else []
+        now_ist = datetime.now(IST)
+        changed = False
+
+        # Auto-promote pending videos older than 2 hours into next open IST scheduled slot
+        for it in items:
+            if str(it.get("status", "pending")).lower() == "pending":
+                created_raw = it.get("auto_schedule_at") or it.get("created_at")
+                if created_raw:
+                    try:
+                        dt = datetime.fromisoformat(str(created_raw).replace("Z", "+00:00"))
+                        if dt.tzinfo is None:
+                            dt = dt.replace(tzinfo=IST)
+                        deadline = dt if it.get("auto_schedule_at") else (dt + timedelta(hours=2))
+                        if now_ist >= deadline:
+                            it["status"] = "scheduled"
+                            it["scheduled_for"] = _next_open_ist_slot(items)
+                            changed = True
+                    except Exception:
+                        pass
+
+        if changed and sha:
+            try:
+                save_cloud_queue(items, sha, msg="Auto-schedule pending reels after 2 hours")
+            except Exception:
+                pass
+
         items_sorted = sorted(items, key=lambda x: str(x.get("created_at", "")), reverse=True)
         return {"ok": True, "items": items_sorted}
     except Exception as e:
