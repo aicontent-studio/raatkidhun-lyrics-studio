@@ -1,305 +1,678 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>RaatKiDhun · 3D Lyric Studio</title>
-<link rel="manifest" href="/manifest.json">
-<meta name="theme-color" content="#22d3ee">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RaatKiDhun Studio — 3D Monetize-Safe Automation & Live Insights</title>
 <style>
   :root {
-    --bg:#050711; --card:#10162d; --border:#232e59; --text:#f8fafc; --muted:#94a3b8;
-    --cyan:#22d3ee; --cyan-d:#0891b2; --indigo:#6366f1; --indigo-d:#4338ca;
-    --emerald:#10b981; --emerald-d:#047857; --amber:#f59e0b; --amber-d:#b45309;
-    --rose:#f43f5e; --rose-d:#be123c;
+    --bg: #070812;
+    --card: rgba(17, 20, 40, 0.78);
+    --border: rgba(139, 92, 246, 0.25);
+    --accent: #8b5cf6;
+    --cyan: #06b6d4;
+    --pink: #ec4899;
+    --green: #10b981;
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --text: #f3f4f6;
+    --muted: #9ca3af;
   }
-  * { box-sizing:border-box; }
-  body { margin:0; background:radial-gradient(circle at 15% 8%, #161f44 0%, var(--bg) 58%); color:var(--text); font-family:'Plus Jakarta Sans',sans-serif; min-height:100vh; }
-  .btn-3d { display:inline-flex; align-items:center; justify-content:center; gap:7px; border:none; border-radius:12px; padding:11px 17px; font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:12.5px; color:#fff; cursor:pointer; text-transform:uppercase; transition:transform .08s, box-shadow .08s; }
-  .btn-3d:active { transform:translateY(4px); }
-  .btn-cyan { background:linear-gradient(180deg,#22d3ee,#06b6d4); color:#04131a; box-shadow:0 5px 0 var(--cyan-d); }
-  .btn-indigo { background:linear-gradient(180deg,#818cf8,#6366f1); box-shadow:0 5px 0 var(--indigo-d); }
-  .btn-emerald { background:linear-gradient(180deg,#34d399,#10b981); color:#032016; box-shadow:0 5px 0 var(--emerald-d); }
-  .btn-amber { background:linear-gradient(180deg,#fbbf24,#f59e0b); color:#241302; box-shadow:0 5px 0 var(--amber-d); }
-  .btn-rose { background:linear-gradient(180deg,#fb7185,#f43f5e); box-shadow:0 5px 0 var(--rose-d); }
-  .btn-slate { background:linear-gradient(180deg,#334155,#1e293b); box-shadow:0 5px 0 #0f172a; }
-  .btn-sm { padding:7px 11px; font-size:11px; border-radius:9px; }
-  .active-tab { outline:2px solid #fff; outline-offset:2px; }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+  body {
+    background: radial-gradient(circle at 15% 15%, #19133a 0%, #070812 55%, #04050c 100%);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
 
-  #splash { position:fixed; inset:0; z-index:999; background:radial-gradient(circle at 50% 40%, #1c2654 0%, #04060d 75%); display:flex; flex-direction:column; align-items:center; justify-content:center; transition:opacity .5s, transform .5s; perspective:900px; }
-  #splash.hide { opacity:0; pointer-events:none; transform:scale(1.06); }
-  .orb3d { width:90px; height:90px; border-radius:24px; background:linear-gradient(135deg,#f59e0b,#22d3ee,#a855f7); display:grid; place-items:center; font-family:'Space Grotesk'; font-size:44px; font-weight:800; color:#050711; box-shadow:0 0 42px rgba(34,211,238,.55); animation:spin3d 1.5s ease-in-out infinite; }
-  @keyframes spin3d { 0%{transform:rotateY(0deg) scale(.86);} 50%{transform:rotateY(180deg) scale(1.08);} 100%{transform:rotateY(360deg) scale(1);} }
+  /* 3D Splash */
+  #splash {
+    position: fixed; inset: 0; z-index: 9999;
+    background: radial-gradient(circle at center, #1f164a, #060710);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    transition: opacity 0.5s ease, visibility 0.5s ease;
+  }
+  #splash.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+  .splash-orb {
+    width: 92px; height: 92px; border-radius: 26px;
+    background: linear-gradient(135deg, #8b5cf6, #06b6d4, #ec4899);
+    display: grid; place-items: center; font-size: 42px;
+    box-shadow: 0 20px 60px rgba(139, 92, 246, 0.55);
+    animation: float3d 1.6s ease-in-out infinite;
+  }
+  @keyframes float3d {
+    0%,100% { transform: translateY(0) rotateY(0deg); }
+    50% { transform: translateY(-10px) rotateY(18deg); }
+  }
 
-  .shell { max-width:1320px; margin:0 auto; padding:20px 18px 80px; }
-  .topbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding:14px 18px; background:rgba(16,22,45,.92); border:1px solid var(--border); border-radius:18px; margin-bottom:20px; }
-  .panel { background:linear-gradient(180deg,#141c38,#0c1227); border:1px solid var(--border); border-radius:18px; padding:20px; margin-bottom:20px; box-shadow:0 12px 30px rgba(0,0,0,.45); }
-  .view { display:none; } .view.active { display:block; }
-  .row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
-  input.box, select.box { padding:11px 13px; border-radius:11px; border:1px solid #2b3869; background:#090e20; color:#fff; font-family:inherit; font-size:13.5px; }
+  .container { max-width: 1280px; margin: 0 auto; padding: 20px; }
 
-  /* 3D Music-Wave Connected Pipeline */
-  .pipe3d-wrap { display:flex; align-items:center; justify-content:space-between; gap:6px; overflow-x:auto; padding:18px 4px 10px; perspective:1000px; }
-  .node3d { flex:1; min-width:130px; background:linear-gradient(180deg,#111a38,#090e22); border:1px solid #29386b; border-radius:16px; padding:16px 10px; text-align:center; box-shadow:0 8px 0 #040712; transform:rotateX(8deg); transition:.35s; }
-  .node3d.running { border-color:var(--cyan); transform:translateY(-8px) rotateX(0deg) scale(1.03); box-shadow:0 14px 0 #083344, 0 0 28px rgba(34,211,238,.35); }
-  .node3d.done { border-color:var(--emerald); transform:translateY(-3px) rotateX(0deg); box-shadow:0 8px 0 #064e3b; }
-  .eq-bridge { display:flex; align-items:center; gap:3px; padding:0 2px; }
-  .eq-bridge span { width:4px; height:14px; border-radius:3px; background:#29386b; transition:.3s; }
-  .eq-bridge.live span { background:var(--cyan); animation:eq .55s ease-in-out infinite alternate; }
-  .eq-bridge.live span:nth-child(2){animation-delay:.15s;background:var(--amber);}
-  .eq-bridge.live span:nth-child(3){animation-delay:.3s;background:var(--emerald);}
-  @keyframes eq { from{height:6px;} to{height:24px;} }
+  /* Header & Tabs */
+  header {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 14px; padding: 16px 22px; margin-bottom: 20px;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 20px; backdrop-filter: blur(18px);
+    box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-badge {
+    width: 46px; height: 46px; border-radius: 14px;
+    background: linear-gradient(135deg, var(--accent), var(--cyan));
+    display: grid; place-items: center; font-size: 22px;
+    box-shadow: 0 6px 20px rgba(139,92,246,0.45);
+  }
+  .brand h1 { font-size: 20px; letter-spacing: 0.3px; }
+  .brand span { font-size: 12px; color: var(--green); font-weight: 600; }
 
-  .session-banner { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; padding:12px 16px; border-radius:14px; background:#090e21; border:1px solid #283666; margin-bottom:14px; }
-  .session-banner.live { border-color:var(--emerald); background:rgba(16,185,129,.1); }
-  .vgrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(330px,1fr)); gap:18px; margin-top:16px; }
-  .vcard { background:#0b1024; border:1px solid #253059; border-radius:16px; padding:15px; box-shadow:0 8px 0 #050712; }
-  .vcard video { width:100%; max-height:380px; border-radius:12px; background:#000; margin-bottom:10px; }
-  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px; }
-  .kpi { background:#0a0f22; border:1px solid #253059; border-radius:15px; padding:16px; box-shadow:0 6px 0 #050711; }
-  .slot-pill { font-family:'IBM Plex Mono'; font-size:12px; padding:6px 11px; border-radius:9px; background:#090e20; border:1px solid #283666; color:#cbd5e1; }
+  .nav-tabs { display: flex; gap: 10px; }
+  .btn-3d {
+    border: none; cursor: pointer; font-weight: 700; font-size: 13px;
+    padding: 10px 18px; border-radius: 13px; color: #fff;
+    background: linear-gradient(180deg, #2b2f55, #1b1e38);
+    box-shadow: 0 4px 0 #0f1124, 0 8px 18px rgba(0,0,0,0.35);
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+    display: inline-flex; align-items: center; gap: 7px;
+  }
+  .btn-3d:active { transform: translateY(3px); box-shadow: 0 1px 0 #0f1124; }
+  .btn-3d.active, .btn-primary {
+    background: linear-gradient(135deg, #8b5cf6, #06b6d4);
+    box-shadow: 0 4px 0 #4c1d95, 0 10px 24px rgba(139,92,246,0.4);
+  }
+  .btn-green { background: linear-gradient(135deg, #10b981, #059669); box-shadow: 0 4px 0 #065f46; }
+  .btn-amber { background: linear-gradient(135deg, #f59e0b, #d97706); box-shadow: 0 4px 0 #92400e; }
+  .btn-red { background: linear-gradient(135deg, #ef4444, #dc2626); box-shadow: 0 4px 0 #7f1d1d; }
+  .btn-pink { background: linear-gradient(135deg, #ec4899, #db2777); box-shadow: 0 4px 0 #831843; }
 
-  /* 3D Popups */
-  #toasts { position:fixed; top:18px; right:18px; z-index:2000; display:flex; flex-direction:column; gap:10px; max-width:340px; }
-  .toast3d { padding:13px 16px; border-radius:14px; font-size:13px; font-weight:700; background:linear-gradient(180deg,#182348,#101730); border:1px solid #334580; box-shadow:0 6px 0 #050814, 0 14px 30px rgba(0,0,0,.6); animation:pop .22s ease; }
-  .toast3d.ok{border-color:var(--emerald);color:var(--emerald);} .toast3d.err{border-color:var(--rose);color:#fda4af;} .toast3d.warn{border-color:var(--amber);color:#fde68a;}
-  @keyframes pop { from{opacity:0;transform:translateY(-10px) scale(.94);} to{opacity:1;transform:none;} }
-  #confetti { position:fixed; inset:0; pointer-events:none; z-index:1500; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; animation: fadeIn 0.28s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Card */
+  .glass {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 20px; padding: 20px; margin-bottom: 20px;
+    backdrop-filter: blur(18px);
+    box-shadow: 0 14px 36px rgba(0,0,0,0.4);
+  }
+
+  /* Session Banner */
+  .session-bar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 12px; margin-bottom: 18px;
+  }
+  .pill {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 6px 13px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    background: rgba(139,92,246,0.16); border: 1px solid rgba(139,92,246,0.35);
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); }
+  .dot.live { background: var(--cyan); animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(1.5);opacity:0.5} }
+
+  /* 3D Music-Wave Pipeline */
+  .pipeline-wrap {
+    perspective: 1000px;
+    padding: 18px 10px;
+  }
+  .pipeline-track {
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px;
+    align-items: center; position: relative;
+    transform: rotateX(8deg);
+  }
+  .step-node {
+    position: relative; text-align: center; padding: 14px 8px; border-radius: 16px;
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+    transition: all 0.35s ease;
+  }
+  .step-node.done {
+    background: rgba(16, 185, 129, 0.14); border-color: rgba(16, 185, 129, 0.5);
+    box-shadow: 0 8px 22px rgba(16, 185, 129, 0.22);
+  }
+  .step-node.active {
+    background: linear-gradient(145deg, rgba(139,92,246,0.35), rgba(6,182,212,0.28));
+    border-color: var(--cyan);
+    transform: translateY(-6px) scale(1.04);
+    box-shadow: 0 14px 30px rgba(6,182,212,0.35);
+  }
+  .step-icon { font-size: 22px; margin-bottom: 6px; }
+  .step-title { font-size: 12px; font-weight: 700; }
+  .step-sub { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+  /* Music Equalizer Wave */
+  .music-wave {
+    display: flex; align-items: flex-end; justify-content: center;
+    gap: 5px; height: 34px; margin: 14px auto 4px;
+  }
+  .wave-bar {
+    width: 6px; border-radius: 6px; height: 8px;
+    background: linear-gradient(180deg, var(--cyan), var(--accent), var(--pink));
+    transition: height 0.2s ease;
+  }
+  .music-wave.running .wave-bar { animation: eq 0.9s ease-in-out infinite; }
+  .wave-bar:nth-child(2n) { animation-delay: 0.15s; }
+  .wave-bar:nth-child(3n) { animation-delay: 0.3s; }
+  .wave-bar:nth-child(4n) { animation-delay: 0.45s; }
+  @keyframes eq { 0%,100%{height:8px} 50%{height:32px} }
+
+  /* Controls */
+  .controls-row {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 14px;
+  }
+  select {
+    background: #14172d; color: #fff; border: 1px solid var(--border);
+    padding: 10px 14px; border-radius: 12px; font-size: 13px; font-weight: 600;
+  }
+
+  /* Reels Grid */
+  .reels-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 18px;
+  }
+  .reel-card {
+    background: rgba(14, 17, 34, 0.9); border: 1px solid var(--border);
+    border-radius: 18px; overflow: hidden; display: flex; flex-direction: column;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.45);
+  }
+  .reel-video-wrap {
+    background: #000; position: relative; aspect-ratio: 9/14; max-height: 390px;
+    display: grid; place-items: center;
+  }
+  .reel-video-wrap video { width: 100%; height: 100%; object-fit: contain; background: #000; }
+  .reel-body { padding: 14px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+  .reel-title { font-size: 15px; font-weight: 700; line-height: 1.35; }
+  .reel-meta { display: flex; flex-wrap: wrap; gap: 6px; font-size: 11px; color: var(--muted); }
+  .tag { padding: 3px 8px; border-radius: 8px; background: rgba(255,255,255,0.07); }
+  .status-pending { color: var(--amber); background: rgba(245,158,11,0.15); }
+  .status-scheduled { color: var(--cyan); background: rgba(6,182,212,0.15); }
+  .status-posted { color: var(--green); background: rgba(16,185,129,0.15); }
+  .action-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: auto; }
+  .action-grid .btn-3d { justify-content: center; padding: 9px 10px; font-size: 12px; }
+  .action-grid .full { grid-column: span 2; }
+
+  /* Insights Dashboard (YouTube Studio Style) */
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 18px; }
+  .kpi-card {
+    background: linear-gradient(145deg, rgba(26,30,60,0.9), rgba(14,17,35,0.9));
+    border: 1px solid var(--border); border-radius: 16px; padding: 16px;
+  }
+  .kpi-label { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  .kpi-val { font-size: 28px; font-weight: 800; letter-spacing: -0.5px; }
+  .kpi-sub { font-size: 11px; color: var(--cyan); margin-top: 4px; }
+
+  .platform-tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+  .progress-wrap { margin-top: 10px; }
+  .progress-bar {
+    height: 10px; border-radius: 999px; background: rgba(255,255,255,0.08);
+    overflow: hidden; margin-top: 6px;
+  }
+  .progress-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent), var(--cyan), var(--green)); }
+
+  .chart-bars {
+    display: flex; align-items: flex-end; gap: 10px; height: 150px;
+    padding: 12px 6px 4px; border-bottom: 1px solid rgba(255,255,255,0.1);
+    overflow-x: auto;
+  }
+  .bar-col { flex: 1; min-width: 48px; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; }
+  .bar-fill {
+    width: 100%; max-width: 38px; border-radius: 8px 8px 2px 2px;
+    background: linear-gradient(180deg, var(--cyan), var(--accent));
+    min-height: 6px; transition: height 0.5s ease;
+  }
+  .bar-num { font-size: 11px; font-weight: 700; color: #fff; }
+  .bar-lbl { font-size: 10px; color: var(--muted); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 72px; }
+
+  .table-wrap { overflow-x: auto; margin-top: 14px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid rgba(255,255,255,0.07); }
+  th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .vid-cell { display: flex; align-items: center; gap: 10px; max-width: 320px; }
+  .vid-thumb { width: 44px; height: 44px; border-radius: 8px; object-fit: cover; background: #1e223d; flex-shrink: 0; }
+  a.ext-link { color: var(--cyan); text-decoration: none; font-weight: 600; }
+  a.ext-link:hover { text-decoration: underline; }
+
+  /* 3D Modal Popup */
+  #popup-overlay {
+    position: fixed; inset: 0; background: rgba(4,5,12,0.72); backdrop-filter: blur(8px);
+    display: none; align-items: center; justify-content: center; z-index: 9998; padding: 16px;
+  }
+  #popup-overlay.show { display: flex; }
+  .popup-box {
+    max-width: 440px; width: 100%; padding: 24px; border-radius: 22px; text-align: center;
+    background: linear-gradient(160deg, #1b1f42, #0d1024);
+    border: 1px solid rgba(139,92,246,0.5);
+    box-shadow: 0 24px 60px rgba(0,0,0,0.65);
+    animation: pop3d 0.25s ease;
+  }
+  @keyframes pop3d { from { transform: scale(0.86) rotateX(14deg); opacity: 0; } to { transform: scale(1) rotateX(0); opacity: 1; } }
+  .popup-icon { font-size: 40px; margin-bottom: 10px; }
+  .popup-title { font-size: 18px; font-weight: 800; margin-bottom: 8px; }
+  .popup-msg { font-size: 13px; color: #d1d5db; line-height: 1.5; margin-bottom: 18px; word-break: break-word; }
+
+  @media (max-width: 820px) {
+    .pipeline-track { grid-template-columns: repeat(2, 1fr); transform: none; }
+  }
 </style>
 </head>
 <body>
-<canvas id="confetti"></canvas>
-<div id="toasts"></div>
 
 <div id="splash">
-  <div class="orb3d">R</div>
-  <h1 style="font-family:'Space Grotesk';margin:16px 0 4px;">RaatKiDhun 3D Studio</h1>
-  <div style="font-family:'IBM Plex Mono';font-size:12px;color:var(--cyan);letter-spacing:.14em;">MONETIZATION ENGINE READY</div>
+  <div class="splash-orb">🌙</div>
+  <h2 style="margin-top:16px;font-size:24px;">RaatKiDhun Studio</h2>
+  <p style="color:#a78bfa;font-size:13px;margin-top:6px;">100% Monetize-Safe AI Reels Engine & Live Insights</p>
 </div>
 
-<div class="shell">
-  <header class="topbar">
-    <div>
-      <h2 style="margin:0;font-family:'Space Grotesk';">RaatKiDhun Studio</h2>
-      <div style="font-size:11.5px;color:var(--cyan);font-family:'IBM Plex Mono';" id="topStatus">AUTO-PILOT ARMED</div>
+<div class="container">
+  <header>
+    <div class="brand">
+      <div class="brand-badge">🌙</div>
+      <div>
+        <h1>RaatKiDhun Studio</h1>
+        <span>● 100% Monetize-Safe Original Mode</span>
+      </div>
     </div>
-    <div class="row">
-      <button class="btn-3d btn-cyan active-tab" id="t-studio" onclick="showTab('studio')">Studio</button>
-      <button class="btn-3d btn-indigo" id="t-schedule" onclick="showTab('schedule')">Schedule</button>
-      <button class="btn-3d btn-amber" id="t-insights" onclick="showTab('insights')">Insights</button>
-      <button class="btn-3d btn-slate" id="t-controls" onclick="showTab('controls')">Controls</button>
-      <button class="btn-3d btn-slate btn-sm" id="sndBtn" onclick="toggleSound()">Sound: ON</button>
+    <div class="nav-tabs">
+      <button class="btn-3d active" id="tab-studio-btn" onclick="switchTab('studio')">🎬 Studio &amp; Pipeline</button>
+      <button class="btn-3d" id="tab-insights-btn" onclick="switchTab('insights')">📊 Live Insights</button>
     </div>
   </header>
 
-  <!-- STUDIO -->
-  <section id="v-studio" class="view active">
-    <div class="panel">
-      <div class="session-banner" id="sessionBanner">
+  <!-- ==================== STUDIO TAB ==================== -->
+  <section id="tab-studio" class="tab-panel active">
+    <div class="glass">
+      <div class="session-bar">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <span class="pill"><span class="dot" id="live-dot"></span><span id="session-title">Engine Ready</span></span>
+          <span class="pill">⏰ Next Gen: <strong id="next-gen">--</strong></span>
+          <span class="pill">🚀 Next Post: <strong id="next-post">--</strong></span>
+        </div>
+        <span style="font-size:12px;color:var(--muted);" id="ist-clock">--</span>
+      </div>
+
+      <div class="pipeline-wrap">
+        <div class="pipeline-track" id="pipeline-steps">
+          <div class="step-node" data-step="1"><div class="step-icon">🧠</div><div class="step-title">1. Script &amp; POV</div><div class="step-sub">Original Hook</div></div>
+          <div class="step-node" data-step="2"><div class="step-icon">🎙️</div><div class="step-title">2. Voice &amp; Beat</div><div class="step-sub">Copyright-Free</div></div>
+          <div class="step-node" data-step="3"><div class="step-icon">✨</div><div class="step-title">3. Kinetic Text</div><div class="step-sub">Multi-Font Sync</div></div>
+          <div class="step-node" data-step="4"><div class="step-icon">🎨</div><div class="step-title">4. Anime Render</div><div class="step-sub">Unique Scenes</div></div>
+          <div class="step-node" data-step="5"><div class="step-icon">📲</div><div class="step-title">5. Cloud Preview</div><div class="step-sub">Telegram + Web</div></div>
+          <div class="step-node" data-step="6"><div class="step-icon">🚀</div><div class="step-title">6. Ready to Post</div><div class="step-sub">YT • IG • FB</div></div>
+        </div>
+        <div class="music-wave" id="music-wave">
+          <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+          <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+          <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+          <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+        </div>
+      </div>
+
+      <div class="controls-row">
+        <select id="category-select">
+          <option value="auto">🎲 Auto Rotate (All 4 Monetize Categories)</option>
+          <option value="shayari">🌙 Original Hindi Shayari</option>
+          <option value="late_night">🌧️ Late-Night Feelings &amp; Quotes</option>
+          <option value="mindset">🔥 Deep Mindset &amp; Discipline</option>
+          <option value="micro_story">📖 Emotional Micro-Story</option>
+        </select>
+        <button class="btn-3d btn-primary" onclick="startGenerate()">⚡ Generate Monetize-Safe Reel</button>
+        <button class="btn-3d btn-red" onclick="stopCloudEngine()">🛑 Emergency STOP</button>
+        <button class="btn-3d" onclick="loadQueue(true)">🔄 Refresh Queue</button>
+      </div>
+    </div>
+
+    <div class="glass">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px;">
+        <h3>🎞️ Generated Reels Queue (Playable Preview)</h3>
+        <span style="font-size:12px;color:var(--muted);">Auto-schedules in 2 hrs if untouched • Slots: 6 AM, 12 PM, 6 PM IST</span>
+      </div>
+      <div class="reels-grid" id="reels-grid">
+        <p style="color:var(--muted);font-size:13px;">Loading reels...</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== LIVE INSIGHTS TAB ==================== -->
+  <section id="tab-insights" class="tab-panel">
+    <div class="glass">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px;">
         <div>
-          <div style="font-size:11px;font-family:'IBM Plex Mono';color:var(--muted);">ACTIVE SESSION STATUS</div>
-          <b id="sessionTitle" style="font-size:16px;">Idle · Next Scheduled Session Loading...</b>
+          <h2>📊 Real-Time Multi-Platform Insights</h2>
+          <p style="font-size:12px;color:var(--muted);margin-top:3px;">Live data directly from YouTube Data API, Instagram Graph API &amp; Facebook Page API • Updated: <span id="ins-updated">--</span></p>
         </div>
-        <button class="btn-3d btn-rose btn-sm" onclick="stopSessions()">STOP SESSION</button>
+        <button class="btn-3d btn-primary" onclick="loadInsights(true)">🔄 Refresh Live Insights</button>
       </div>
 
-      <div class="pipe3d-wrap">
-        <div class="node3d" id="s1"><b>01</b><div style="font-size:12px;margin-top:4px;">Song / Script</div></div>
-        <div class="eq-bridge" id="b1"><span></span><span></span><span></span></div>
-        <div class="node3d" id="s2"><b>02</b><div style="font-size:12px;margin-top:4px;">Viral Hook</div></div>
-        <div class="eq-bridge" id="b2"><span></span><span></span><span></span></div>
-        <div class="node3d" id="s3"><b>03</b><div style="font-size:12px;margin-top:4px;">Word Sync</div></div>
-        <div class="eq-bridge" id="b3"><span></span><span></span><span></span></div>
-        <div class="node3d" id="s4"><b>04</b><div style="font-size:12px;margin-top:4px;">Anime Scenes</div></div>
-        <div class="eq-bridge" id="b4"><span></span><span></span><span></span></div>
-        <div class="node3d" id="s5"><b>05</b><div style="font-size:12px;margin-top:4px;">3D Render</div></div>
-        <div class="eq-bridge" id="b5"><span></span><span></span><span></span></div>
-        <div class="node3d" id="s6"><b>06</b><div style="font-size:12px;margin-top:4px;">Queue Ready</div></div>
+      <div class="kpi-grid">
+        <div class="kpi-card"><div class="kpi-label">Total Combined Audience</div><div class="kpi-val" id="ov-aud">--</div><div class="kpi-sub">YT Subs + IG &amp; FB Followers</div></div>
+        <div class="kpi-card"><div class="kpi-label">Total Combined Views</div><div class="kpi-val" id="ov-views">--</div><div class="kpi-sub">Across all connected platforms</div></div>
+        <div class="kpi-card"><div class="kpi-label">Total Published Videos</div><div class="kpi-val" id="ov-vids">--</div><div class="kpi-sub">Shorts + Reels</div></div>
       </div>
 
-      <div class="row" style="margin-top:18px;">
-        <select id="modeSel" class="box">
-          <option value="monetize_safe">Mode: 100% Monetize-Safe Original (Shayari / Quotes)</option>
-          <option value="trending_song">Mode: Trending Hindi / Punjabi / Haryanvi Song</option>
-        </select>
-        <select id="moodSel" class="box">
-          <option value="auto">Mood: Auto</option>
-          <option value="romantic">Romantic</option>
-          <option value="sad">Sad / Heartbreak</option>
-          <option value="lofi">Lo-Fi Chill</option>
-          <option value="energetic">Energetic</option>
-        </select>
-        <input id="customUrl" class="box" style="flex:1;min-width:210px;" placeholder="Optional YouTube URL">
+      <div class="platform-tabs">
+        <button class="btn-3d active" id="ptab-yt" onclick="switchPlatform('youtube')">▶ YouTube Studio</button>
+        <button class="btn-3d" id="ptab-ig" onclick="switchPlatform('instagram')">📸 Instagram Reels</button>
+        <button class="btn-3d" id="ptab-fb" onclick="switchPlatform('facebook')">📘 Facebook Reels</button>
       </div>
-      <div class="row" style="margin-top:12px;">
-        <button class="btn-3d btn-emerald" onclick="runNow(false)">Manual Generate</button>
-        <button class="btn-3d btn-cyan" onclick="runNow(true)">Auto Viral Run</button>
-        <button class="btn-3d btn-rose" onclick="stopSessions()">STOP</button>
+
+      <div id="platform-detail">
+        <p style="color:var(--muted);font-size:13px;">Click Refresh or wait while live analytics load...</p>
       </div>
-    </div>
-
-    <div class="panel">
-      <h3 style="margin:0 0 10px;font-family:'Space Grotesk';">Daily Session Schedule (IST)</h3>
-      <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">GENERATION SESSIONS (6 DAILY)</div>
-      <div class="row" id="genSlots" style="margin-bottom:14px;"></div>
-      <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">AUTO-POSTING SLOTS (3 DAILY · AUTO-ROLLOVER)</div>
-      <div class="row" id="postSlots"></div>
-    </div>
-  </section>
-
-  <!-- SCHEDULE QUEUE WITH PLAYABLE VIDEO -->
-  <section id="v-schedule" class="view">
-    <div class="panel">
-      <div class="row" style="justify-content:space-between;">
-        <div class="row">
-          <button class="btn-3d btn-cyan btn-sm active-tab" id="q-AWAITING_APPROVAL" onclick="setQ('AWAITING_APPROVAL')">Pending Reels</button>
-          <button class="btn-3d btn-indigo btn-sm" id="q-SCHEDULED" onclick="setQ('SCHEDULED')">Scheduled</button>
-          <button class="btn-3d btn-emerald btn-sm" id="q-POSTED" onclick="setQ('POSTED')">Posted</button>
-        </div>
-        <button class="btn-3d btn-slate btn-sm" onclick="loadVideos()">Refresh</button>
-      </div>
-      <div class="vgrid" id="vgrid"></div>
-    </div>
-  </section>
-
-  <!-- INSIGHTS -->
-  <section id="v-insights" class="view">
-    <div class="panel">
-      <h3 style="margin:0 0 14px;font-family:'Space Grotesk';">Monetization &amp; Studio Insights</h3>
-      <div class="kpis" id="kpiBox"></div>
-    </div>
-  </section>
-
-  <!-- CONTROLS -->
-  <section id="v-controls" class="view">
-    <div class="panel">
-      <h3 style="margin:0 0 14px;font-family:'Space Grotesk';">Master Platform Switches</h3>
-      <div class="row" id="switchBox"></div>
     </div>
   </section>
 </div>
 
+<!-- 3D Popup -->
+<div id="popup-overlay" onclick="closePopup()">
+  <div class="popup-box" onclick="event.stopPropagation()">
+    <div class="popup-icon" id="pop-icon">✨</div>
+    <div class="popup-title" id="pop-title">Status</div>
+    <div class="popup-msg" id="pop-msg"></div>
+    <button class="btn-3d btn-primary" onclick="closePopup()">OK</button>
+  </div>
+</div>
+
 <script>
-let soundOn=true, ac=null, allVideos=[], qFilter='AWAITING_APPROVAL', curSettings={};
-setTimeout(()=>{ document.getElementById('splash').classList.add('hide'); pollSessions(); loadVideos(); loadInsights(); loadSettings(); }, 1600);
+let insightsCache = null;
+let currentPlatform = 'youtube';
 
-function beep(f,d=0.11,t='triangle'){
-  if(!soundOn) return;
-  try{ if(!ac) ac=new(window.AudioContext||window.webkitAudioContext)(); if(ac.state==='suspended') ac.resume();
-    const o=ac.createOscillator(), g=ac.createGain(); o.type=t; o.frequency.value=f; g.gain.value=0.07;
-    g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime+d); o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime+d);
-  }catch(e){}
-}
-function celebrate(){
-  [523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,0.22),i*85));
-  const cv=document.getElementById('confetti'), c=cv.getContext('2d'); cv.width=innerWidth; cv.height=innerHeight;
-  const p=Array.from({length:90},()=>({x:Math.random()*cv.width,y:-20,vx:(Math.random()-.5)*6,vy:3+Math.random()*5,col:['#22d3ee','#10b981','#f59e0b','#a855f7'][Math.floor(Math.random()*4)]}));
-  let n=0; (function tick(){ c.clearRect(0,0,cv.width,cv.height); p.forEach(a=>{a.x+=a.vx;a.y+=a.vy;c.fillStyle=a.col;c.fillRect(a.x,a.y,7,5);}); if(++n<100) requestAnimationFrame(tick); else c.clearRect(0,0,cv.width,cv.height); })();
-}
-function pop3d(msg,type='ok'){
-  const d=document.createElement('div'); d.className='toast3d '+type; d.textContent=msg;
-  document.getElementById('toasts').appendChild(d); setTimeout(()=>d.remove(),3800);
-}
-function toggleSound(){ soundOn=!soundOn; document.getElementById('sndBtn').textContent=soundOn?'Sound: ON':'Sound: OFF'; }
-function showTab(t){
-  beep(520,0.06,'sine');
-  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
-  document.getElementById('v-'+t).classList.add('active');
-  document.querySelectorAll('.topbar .btn-3d').forEach(b=>b.classList.remove('active-tab'));
-  document.getElementById('t-'+t).classList.add('active-tab');
-  if(t==='schedule') loadVideos(); if(t==='insights') loadInsights(); if(t==='controls') loadSettings();
+setTimeout(() => document.getElementById('splash').classList.add('hide'), 1400);
+
+function playTone(freq = 520) {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine'; osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.08, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(); osc.stop(ctx.currentTime + 0.18);
+  } catch (e) {}
 }
 
-function setPipelineStage(stage, running){
-  for(let i=1;i<=6;i++){
-    const el=document.getElementById('s'+i);
-    el.classList.toggle('done', i < stage || (!running && stage === 6));
-    el.classList.toggle('running', running && i === stage);
-    if(i < 6) document.getElementById('b'+i).classList.toggle('live', running && i <= stage);
+function showPopup(icon, title, msg) {
+  playTone(icon === '❌' ? 240 : 620);
+  document.getElementById('pop-icon').textContent = icon;
+  document.getElementById('pop-title').textContent = title;
+  document.getElementById('pop-msg').textContent = msg;
+  document.getElementById('popup-overlay').classList.add('show');
+}
+function closePopup() { document.getElementById('popup-overlay').classList.remove('show'); }
+
+function switchTab(tab) {
+  playTone(540);
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  document.getElementById('tab-studio-btn').classList.toggle('active', tab === 'studio');
+  document.getElementById('tab-insights-btn').classList.toggle('active', tab === 'insights');
+  if (tab === 'insights' && !insightsCache) loadInsights(false);
+}
+
+function fmtNum(n) {
+  n = Number(n || 0);
+  if (n >= 1e6) return (n / 1e6).toFixed(2) + 'M';
+  if (n >= 1e3) return (n / 1e3).toFixed(1) + 'K';
+  return n.toLocaleString();
+}
+
+async function pollPipeline() {
+  try {
+    const r = await fetch('/api/pipeline/status');
+    const d = await r.json();
+    if (d.schedule) {
+      document.getElementById('ist-clock').textContent = d.schedule.now_ist;
+      document.getElementById('next-gen').textContent = d.schedule.next_gen;
+      document.getElementById('next-post').textContent = d.schedule.next_post;
+    }
+    const dot = document.getElementById('live-dot');
+    const wave = document.getElementById('music-wave');
+    const title = document.getElementById('session-title');
+    if (d.active) {
+      dot.classList.add('live');
+      wave.classList.add('running');
+      title.textContent = 'LIVE: ' + (d.session_name || 'Generating Reel...');
+    } else {
+      dot.classList.remove('live');
+      wave.classList.remove('running');
+      title.textContent = d.conclusion === 'success' ? 'Last Session Completed ✓' : 'Engine Ready';
+    }
+    const step = Number(d.step || 0);
+    document.querySelectorAll('.step-node').forEach(el => {
+      const s = Number(el.dataset.step);
+      el.classList.remove('active', 'done');
+      if (d.active && s === step) el.classList.add('active');
+      else if (s <= step && step > 0) el.classList.add('done');
+    });
+  } catch (e) {}
+}
+
+async function startGenerate() {
+  const category = document.getElementById('category-select').value;
+  try {
+    const r = await fetch('/api/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ category, content_mode: 'monetize_safe' })
+    });
+    const d = await r.json();
+    if (!r.ok) {
+      showPopup('❌', 'Cloud Engine Error', d.detail || 'Could not start cloud engine.');
+      return;
+    }
+    showPopup('🚀', 'Cloud Engine Started', '100% Monetize-Safe reel generation shuru ho gaya hai (~90 sec me Telegram & yahan playable aa jayega).');
+    setTimeout(pollPipeline, 3000);
+  } catch (e) {
+    showPopup('❌', 'Network Error', String(e));
   }
 }
 
-async function pollSessions(){
-  try{
-    const r=await fetch('/api/sessions/live'); const d=await r.json();
-    document.getElementById('genSlots').innerHTML=(d.gen_schedule||[]).map(s=>`<span class="slot-pill">${s} IST</span>`).join('');
-    document.getElementById('postSlots').innerHTML=(d.post_schedule||[]).map(s=>`<span class="slot-pill" style="border-color:var(--emerald);color:var(--emerald);">${s}</span>`).join('');
-    const banner=document.getElementById('sessionBanner'), title=document.getElementById('sessionTitle'), top=document.getElementById('topStatus');
-    if(d.is_running && d.active){
-      banner.classList.add('live'); title.textContent=`LIVE: ${d.active.name}`; top.textContent='SESSION ACTIVE';
-      setPipelineStage(d.active.stage || 1, true);
-    } else {
-      banner.classList.remove('live'); title.textContent=`Idle · Next Generation: ${d.next_generation_slot}`; top.textContent='AUTO-PILOT ARMED';
-      setPipelineStage(0, false);
+async function stopCloudEngine() {
+  try {
+    const r = await fetch('/api/stop', { method: 'POST' });
+    const d = await r.json();
+    if (!r.ok) return showPopup('❌', 'Stop Failed', d.detail || 'Error stopping runs.');
+    showPopup('🛑', 'Emergency Stop Complete', d.message);
+    pollPipeline();
+  } catch (e) { showPopup('❌', 'Error', String(e)); }
+}
+
+async function loadQueue(notify = false) {
+  const grid = document.getElementById('reels-grid');
+  try {
+    const r = await fetch('/api/queue');
+    const d = await r.json();
+    const items = d.items || [];
+    if (!items.length) {
+      grid.innerHTML = '<p style="color:var(--muted);font-size:13px;">Abhi queue khali hai — upar <strong>Generate Monetize-Safe Reel</strong> click karo!</p>';
+      return;
     }
-  }catch(e){}
+    grid.innerHTML = items.map(it => {
+      const st = (it.status || 'pending').toLowerCase();
+      const mediaHtml = it.telegram_file_id
+        ? `<video controls playsinline preload="metadata" src="/api/media/${encodeURIComponent(it.telegram_file_id)}"></video>`
+        : `<div style="padding:20px;text-align:center;color:var(--muted);font-size:12px;">Preview available on Telegram</div>`;
+      const schedTxt = it.scheduled_for ? `⏰ ${it.scheduled_for.slice(0,16).replace('T',' ')}` : '';
+      return `
+      <div class="reel-card">
+        <div class="reel-video-wrap">${mediaHtml}</div>
+        <div class="reel-body">
+          <div class="reel-title">${it.title || it.song_title || 'RaatKiDhun Reel'}</div>
+          <div class="reel-meta">
+            <span class="tag status-${st}">${st.toUpperCase()}</span>
+            <span class="tag">${it.category || 'monetize_safe'}</span>
+            <span class="tag">${it.duration ? it.duration + 's' : '30s'}</span>
+            ${schedTxt ? `<span class="tag">${schedTxt}</span>` : ''}
+          </div>
+          <div class="action-grid">
+            <button class="btn-3d btn-green" onclick="doAction('${it.id}','post')">🚀 Approve &amp; Post</button>
+            <button class="btn-3d btn-amber" onclick="doAction('${it.id}','schedule')">📅 Approve &amp; Schedule</button>
+            <button class="btn-3d btn-pink" onclick="doAction('${it.id}','regenerate')">🔁 Regenerate</button>
+            <button class="btn-3d btn-red" onclick="doAction('${it.id}','delete')">🗑️ Delete</button>
+            <button class="btn-3d full" onclick="doAction('${it.id}','posted')">✅ Mark Posted</button>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+    if (notify) showPopup('✅', 'Queue Synced', `${items.length} reel(s) loaded.`);
+  } catch (e) {
+    grid.innerHTML = `<p style="color:var(--red);">Queue load error: ${e}</p>`;
+  }
 }
-setInterval(pollSessions, 7000);
 
-async function runNow(autoMode){
-  beep(620,0.1);
-  const body={ url:autoMode?null:(document.getElementById('customUrl').value.trim()||null), mood:document.getElementById('moodSel').value, content_mode:document.getElementById('modeSel').value };
-  const r=await fetch('/api/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-  const d=await r.json();
-  if(!r.ok){ beep(180,0.22,'sawtooth'); pop3d(d.detail||'Error','err'); return; }
-  pop3d('Session Started','ok'); setPipelineStage(1,true); pollSessions();
+async function doAction(id, action) {
+  try {
+    const r = await fetch(`/api/video/${encodeURIComponent(id)}/action`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action })
+    });
+    const d = await r.json();
+    if (!r.ok) return showPopup('❌', 'Action Failed', d.detail || 'Could not complete action.');
+    showPopup('✅', 'Done', d.message);
+    loadQueue(false);
+    pollPipeline();
+  } catch (e) { showPopup('❌', 'Error', String(e)); }
 }
 
-async function stopSessions(){
-  beep(200,0.2,'sawtooth');
-  const r=await fetch('/api/stop',{method:'POST'}); const d=await r.json();
-  pop3d(d.message,'warn'); setPipelineStage(0,false); pollSessions();
+async function loadInsights(notify = false) {
+  const box = document.getElementById('platform-detail');
+  box.innerHTML = '<p style="color:var(--cyan);font-size:13px;">⏳ Fetching live analytics from YouTube, Instagram &amp; Facebook...</p>';
+  try {
+    const r = await fetch('/api/insights');
+    const d = await r.json();
+    insightsCache = d;
+    document.getElementById('ins-updated').textContent = d.updated_at || '--';
+    document.getElementById('ov-aud').textContent = fmtNum(d.overview?.total_audience);
+    document.getElementById('ov-views').textContent = fmtNum(d.overview?.total_views);
+    document.getElementById('ov-vids').textContent = fmtNum(d.overview?.total_videos);
+    renderPlatform(currentPlatform);
+    if (notify) showPopup('📊', 'Live Insights Updated', 'YouTube, Instagram & Facebook stats refreshed.');
+  } catch (e) {
+    box.innerHTML = `<p style="color:var(--red);">Insights fetch failed: ${e}</p>`;
+  }
 }
 
-function setQ(st){ qFilter=st; ['AWAITING_APPROVAL','SCHEDULED','POSTED'].forEach(k=>document.getElementById('q-'+k).classList.toggle('active-tab',k===st)); renderQ(); }
-async function loadVideos(){ const r=await fetch('/api/videos'); const d=await r.json(); allVideos=d.videos||[]; renderQ(); }
-function renderQ(){
-  const list=allVideos.filter(v=>(v.status||'AWAITING_APPROVAL')===qFilter);
-  const g=document.getElementById('vgrid');
-  if(!list.length){ g.innerHTML='<p style="color:var(--muted);">No videos in this queue.</p>'; return; }
-  g.innerHTML=list.map(v=>`
-    <div class="vcard">
-      ${v.play_url ? `<video controls preload="metadata" src="${v.play_url}"></video>` : `<div style="padding:28px;text-align:center;background:#070b18;border-radius:10px;margin-bottom:10px;color:var(--muted);font-size:12px;">Preview available for newly generated videos</div>`}
-      <h4 style="margin:0 0 6px;">${v.song_title}</h4>
-      <div style="font-size:12px;color:var(--muted);margin-bottom:12px;">${(v.mood||'lofi').toUpperCase()} · ${v.scheduled_for||'Pending'}</div>
-      <div class="row">
-        <button class="btn-3d btn-emerald btn-sm" onclick="act(${v.id},'approve_post')">Approve &amp; Post</button>
-        <button class="btn-3d btn-indigo btn-sm" onclick="act(${v.id},'approve_schedule')">Approve &amp; Schedule</button>
-        <button class="btn-3d btn-rose btn-sm" onclick="act(${v.id},'delete')">Delete</button>
-        <button class="btn-3d btn-amber btn-sm" onclick="act(${v.id},'regenerate')">Regenerate</button>
-        <button class="btn-3d btn-slate btn-sm" onclick="act(${v.id},'posted')">Posted</button>
+function switchPlatform(p) {
+  playTone(580);
+  currentPlatform = p;
+  document.getElementById('ptab-yt').classList.toggle('active', p === 'youtube');
+  document.getElementById('ptab-ig').classList.toggle('active', p === 'instagram');
+  document.getElementById('ptab-fb').classList.toggle('active', p === 'facebook');
+  if (insightsCache) renderPlatform(p);
+}
+
+function renderPlatform(p) {
+  const box = document.getElementById('platform-detail');
+  const data = insightsCache?.[p];
+  if (!data || !data.connected) {
+    box.innerHTML = `
+      <div class="kpi-card" style="border-color:rgba(239,68,68,0.45);">
+        <h3 style="color:var(--red);margin-bottom:6px;">⚠️ ${p.toUpperCase()} Not Connected</h3>
+        <p style="font-size:13px;color:#d1d5db;">${data?.error || 'Credentials missing or expired in Vercel Environment Variables.'}</p>
+      </div>`;
+    return;
+  }
+
+  let kpis = '';
+  let extra = '';
+  if (p === 'youtube') {
+    const m = data.monetization || {};
+    kpis = `
+      <div class="kpi-card"><div class="kpi-label">Channel</div><div class="kpi-val" style="font-size:20px;">${data.name}</div><div class="kpi-sub">YouTube Shorts</div></div>
+      <div class="kpi-card"><div class="kpi-label">Subscribers</div><div class="kpi-val">${fmtNum(data.subscribers)}</div><div class="kpi-sub">Target: 1,000 YPP</div></div>
+      <div class="kpi-card"><div class="kpi-label">Total Channel Views</div><div class="kpi-val">${fmtNum(data.total_views)}</div><div class="kpi-sub">Avg ${fmtNum(data.avg_views)} / video</div></div>
+      <div class="kpi-card"><div class="kpi-label">Avg Engagement Rate</div><div class="kpi-val">${data.avg_engagement}%</div><div class="kpi-sub">${data.video_count} total videos</div></div>
+    `;
+    extra = `
+      <div class="kpi-card" style="margin-bottom:16px;">
+        <h4 style="margin-bottom:10px;">💰 YouTube Partner Program (YPP) Monetization Tracker</h4>
+        <div class="progress-wrap">
+          <div style="display:flex;justify-content:space-between;font-size:12px;"><span>Subscribers (${fmtNum(m.subs_current)} / 1,000)</span><strong>${m.subs_pct || 0}%</strong></div>
+          <div class="progress-bar"><div class="progress-fill" style="width:${m.subs_pct || 0}%"></div></div>
+        </div>
+        <div class="progress-wrap">
+          <div style="display:flex;justify-content:space-between;font-size:12px;"><span>Shorts Views (${fmtNum(m.views_current)} / 10M in 90d)</span><strong>${m.views_pct || 0}%</strong></div>
+          <div class="progress-bar"><div class="progress-fill" style="width:${m.views_pct || 0}%"></div></div>
+        </div>
+      </div>`;
+  } else if (p === 'instagram') {
+    kpis = `
+      <div class="kpi-card"><div class="kpi-label">Instagram Account</div><div class="kpi-val" style="font-size:20px;">@${data.name}</div><div class="kpi-sub">${data.media_count} total posts</div></div>
+      <div class="kpi-card"><div class="kpi-label">Followers</div><div class="kpi-val">${fmtNum(data.followers)}</div><div class="kpi-sub">Following ${fmtNum(data.following)}</div></div>
+      <div class="kpi-card"><div class="kpi-label">Recent 10 Reels Views</div><div class="kpi-val">${fmtNum(data.recent_views)}</div><div class="kpi-sub">Reach: ${fmtNum(data.recent_reach)}</div></div>
+      <div class="kpi-card"><div class="kpi-label">Avg Engagement Rate</div><div class="kpi-val">${data.avg_engagement}%</div><div class="kpi-sub">${fmtNum(data.recent_likes)} likes • ${fmtNum(data.recent_comments)} comments</div></div>
+    `;
+  } else {
+    kpis = `
+      <div class="kpi-card"><div class="kpi-label">Facebook Page</div><div class="kpi-val" style="font-size:20px;">${data.name}</div><div class="kpi-sub">Facebook Reels</div></div>
+      <div class="kpi-card"><div class="kpi-label">Page Followers</div><div class="kpi-val">${fmtNum(data.followers)}</div><div class="kpi-sub">${fmtNum(data.fans)} page likes</div></div>
+      <div class="kpi-card"><div class="kpi-label">Recent 10 Reels Views</div><div class="kpi-val">${fmtNum(data.recent_views)}</div><div class="kpi-sub">${data.video_count} recent videos</div></div>
+      <div class="kpi-card"><div class="kpi-label">Avg Engagement Rate</div><div class="kpi-val">${data.avg_engagement}%</div><div class="kpi-sub">${fmtNum(data.recent_likes)} likes • ${fmtNum(data.recent_comments)} comments</div></div>
+    `;
+  }
+
+  const vids = data.videos || [];
+  const maxV = Math.max(1, ...vids.map(v => Number(v.views || 0)));
+  const chartHtml = vids.length ? `
+    <div class="kpi-card" style="margin-bottom:16px;">
+      <h4 style="margin-bottom:6px;">📈 Recent Videos Views Chart</h4>
+      <div class="chart-bars">
+        ${vids.slice(0, 10).map(v => {
+          const pct = Math.max(6, Math.round((Number(v.views || 0) / maxV) * 100));
+          return `<div class="bar-col"><div class="bar-num">${fmtNum(v.views)}</div><div class="bar-fill" style="height:${pct}%"></div><div class="bar-lbl" title="${v.title}">${v.title}</div></div>`;
+        }).join('')}
       </div>
-    </div>`).join('');
-}
-async function act(id,action){
-  beep(580,0.08);
-  const r=await fetch(`/api/videos/${id}/action`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action})});
-  const d=await r.json();
-  if(r.ok){ pop3d(d.message, action==='delete'?'warn':'ok'); if(action==='approve_post') celebrate(); loadVideos(); }
-  else { beep(180,0.2,'sawtooth'); pop3d(d.detail||'Action Failed','err'); }
+    </div>` : '';
+
+  const rowsHtml = vids.length ? vids.map(v => `
+    <tr>
+      <td>
+        <div class="vid-cell">
+          ${v.thumbnail ? `<img class="vid-thumb" src="${v.thumbnail}" alt="">` : `<div class="vid-thumb"></div>`}
+          <div>
+            <div style="font-weight:600;line-height:1.3;">${v.title}</div>
+            <div style="font-size:11px;color:var(--muted);">${v.published_at || ''}</div>
+          </div>
+        </div>
+      </td>
+      <td><strong>${fmtNum(v.views)}</strong></td>
+      <td>${fmtNum(v.likes)}</td>
+      <td>${fmtNum(v.comments)}</td>
+      ${p === 'instagram' ? `<td>${fmtNum(v.saved)} / ${fmtNum(v.shares)}</td>` : ''}
+      <td><span class="tag">${v.engagement}%</span></td>
+      <td>${v.url ? `<a class="ext-link" href="${v.url}" target="_blank">Watch ↗</a>` : '--'}</td>
+    </tr>
+  `).join('') : `<tr><td colspan="7" style="color:var(--muted);">Abhi is platform par koi recent video data nahi mila.</td></tr>`;
+
+  box.innerHTML = `
+    <div class="kpi-grid">${kpis}</div>
+    ${extra}
+    ${chartHtml}
+    <div class="kpi-card">
+      <h4>🎬 Recent Content Performance</h4>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Video / Reel</th>
+              <th>Views</th>
+              <th>Likes</th>
+              <th>Comments</th>
+              ${p === 'instagram' ? '<th>Saves / Shares</th>' : ''}
+              <th>Engagement</th>
+              <th>Link</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      </div>
+    </div>
+  `;
 }
 
-async function loadInsights(){
-  const r=await fetch('/api/insights'); const d=await r.json();
-  document.getElementById('kpiBox').innerHTML=`
-    <div class="kpi"><div style="font-size:12px;color:var(--muted);">TOTAL VIDEOS</div><div style="font-size:32px;font-weight:800;">${d.total_videos}</div></div>
-    <div class="kpi"><div style="font-size:12px;color:var(--muted);">PENDING</div><div style="font-size:32px;font-weight:800;color:var(--cyan);">${d.pending}</div></div>
-    <div class="kpi"><div style="font-size:12px;color:var(--muted);">SCHEDULED</div><div style="font-size:32px;font-weight:800;color:var(--indigo);">${d.scheduled}</div></div>
-    <div class="kpi"><div style="font-size:12px;color:var(--muted);">POSTED</div><div style="font-size:32px;font-weight:800;color:var(--emerald);">${d.posted}</div></div>`;
-}
-
-async function loadSettings(){
-  const r=await fetch('/api/settings'); const d=await r.json(); curSettings=d.settings||{};
-  const keys=[['auto_gen','Auto-Generation'],['monetize_safe','Monetize-Safe Mode'],['youtube','YouTube Shorts'],['instagram','Instagram Reels'],['facebook','Facebook Reels']];
-  document.getElementById('switchBox').innerHTML=keys.map(([k,lbl])=>`<button class="btn-3d ${curSettings[k]?'btn-emerald':'btn-rose'}" onclick="toggleKey('${k}')">${lbl}: ${curSettings[k]?'ON':'OFF'}</button>`).join('');
-}
-async function toggleKey(k){
-  beep(540,0.08); curSettings[k]=!curSettings[k];
-  await fetch('/api/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(curSettings)});
-  pop3d(`${k.toUpperCase()}: ${curSettings[k]?'ON':'OFF'}`, curSettings[k]?'ok':'warn');
-  loadSettings();
-}
+loadQueue(false);
+pollPipeline();
+setInterval(pollPipeline, 10000);
 </script>
 </body>
 </html>
