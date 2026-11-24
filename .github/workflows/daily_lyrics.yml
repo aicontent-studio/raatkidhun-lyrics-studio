@@ -63,6 +63,9 @@ jobs:
           SYNC_OFFSET_SEC: ${{ github.event.inputs.sync_offset || '-0.30' }}
           MOOD_OVERRIDE: ${{ github.event.inputs.mood_override || 'auto' }}
           AUDIO_VIBE: ${{ github.event.inputs.audio_vibe || 'original' }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
         run: |
           if [ -n "${{ github.event.inputs.custom_url }}" ]; then
             python main.py "${{ github.event.inputs.custom_url }}"
