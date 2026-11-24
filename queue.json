@@ -1,1 +1,38 @@
-[]
+[
+  {
+    "id": 101,
+    "title": "Sannate Ki Gehri Awaaz",
+    "song_title": "Sannate Ki Gehri Awaaz",
+    "category": "dark_psychology_mindset",
+    "content_mode": "monetize_safe",
+    "mood": "sad",
+    "typography_style": "soul_dynamic_6224",
+    "pov_hook": "POV: Jab tumhari khamoshi hi tumhara dard ban jaye",
+    "duration": 24.0,
+    "status": "pending",
+    "telegram_file_id": "BAACAgUAAxkDAAMaawW21xGB6ZkIyWJGFZKMx7j5XrsAAvUoAAKKBTFUV_2sAcI6Enw9BA",
+    "video_file": "Sannate_Ki_Gehri_Awaaz_20261124_213933.mp4",
+    "seo_kit": {
+      "title": "Sannate Ki Gehri Awaaz | RaatKiDhun \ud83c\udf19",
+      "description": "Baatein toh sab kar lete hain, par khamoshi koi nahi samajhta. \ud83e\udd40\nSave this for when the night gets too heavy.\n\nOriginal voiceover & Lo-Fi soundscape by RaatKiDhun.",
+      "caption": "Baatein toh sab kar lete hain, par khamoshi koi nahi samajhta. \ud83e\udd40\nSave this for when the night gets too heavy.",
+      "tags": [
+        "RaatKiDhun",
+        "HindiShayari",
+        "LofiVibes",
+        "LateNightThoughts",
+        "AnimeLofi",
+        "HindiQuotes",
+        "Shorts",
+        "Reels",
+        "Mindset"
+      ],
+      "category": "dark_psychology_mindset",
+      "mood": "sad"
+    },
+    "source_url": "original://raatkidhun/dark_psychology_mindset",
+    "created_at": "2026-11-24T21:39:59.714510+05:30",
+    "auto_schedule_at": "2026-11-24T23:39:59.714510+05:30",
+    "scheduled_for": null
+  }
+]
