@@ -1,40 +1,65 @@
-import json
+import os
+import sys
+from datetime import datetime
 from pathlib import Path
-from database import init_db, get_conn
-from main import run_pipeline, ensure_extra_columns
+from database import BASE_DIR
+from modules.cloud_queue import load_cloud_queue, save_cloud_queue
+from modules.telegram_notifier import download_video_from_telegram
 from modules.auto_poster import publish_to_all_platforms
 
 
-def run_scheduled_post():
-    init_db()
-    ensure_extra_columns()
+def run_scheduled_post(target_video_id: int | None = None):
+    items, sha = load_cloud_queue()
+    if not items:
+        print("[Auto-Poster] Queue khali hai — koi video post karne ko nahi hai.")
+        return
 
-    # Check if a local pre-rendered scheduled video exists; otherwise generate fresh viral video on cloud runner
-    with get_conn() as conn:
-        row = conn.execute(
-            "SELECT * FROM videos WHERE status IN ('SCHEDULED', 'AWAITING_APPROVAL') ORDER BY id ASC LIMIT 1"
-        ).fetchone()
+    # 1. Agar user ne Frontend se specific video par "Approve & Post" dabaya hai:
+    chosen = None
+    if target_video_id:
+        chosen = next((x for x in items if x.get("id") == target_video_id), None)
 
-    mp4_path = Path(row["output_path"]) if (row and row["output_path"]) else None
-    if not row or not mp4_path or not mp4_path.exists():
-        print("[Auto-Poster] Cloud runner fresh hai — generating fresh viral video now...")
-        run_pipeline()
-        with get_conn() as conn:
-            row = conn.execute("SELECT * FROM videos ORDER BY id DESC LIMIT 1").fetchone()
-        mp4_path = Path(row["output_path"])
+    # 2. Warna scheduled slot (6 AM / 12 PM / 6 PM IST) par next SCHEDULED video uthao:
+    if not chosen:
+        scheduled = [x for x in items if x.get("status") == "SCHEDULED" and x.get("telegram_file_id")]
+        if scheduled:
+            chosen = scheduled[-1]  # Oldest scheduled first
 
-    seo_kit = json.loads(row["seo_json"] or "{}")
-    print(f"[Auto-Poster] Publishing '{row['song_title']}' to YouTube + Instagram + Facebook...")
-    results = publish_to_all_platforms(mp4_path, row["song_title"], seo_kit)
+    # 3. Agar koi 2-hour purani AWAITING_APPROVAL video hai to use auto-promote karke post karo:
+    if not chosen:
+        now = datetime.utcnow()
+        for x in reversed(items):
+            if x.get("status") == "AWAITING_APPROVAL" and x.get("telegram_file_id"):
+                try:
+                    age = (now - datetime.fromisoformat(x["created_at"])).total_seconds()
+                    if age >= 7200:
+                        chosen = x
+                        break
+                except Exception:
+                    pass
 
-    # Agar kam se kam 1 platform par post ho gaya to POSTED mark karo, warna next slot me auto-shift rahega
+    if not chosen:
+        print("[Auto-Poster] Koi approved/scheduled video ready nahi hai. Nayi video nahi banayi jayegi.")
+        return
+
+    file_id = chosen.get("telegram_file_id")
+    if not file_id:
+        print("[Auto-Poster] Selected video ka telegram_file_id missing hai; skip kar rahe hain.")
+        return
+
+    print(f"[Auto-Poster] Downloading EXACT approved video #{chosen['id']}: {chosen['song_title']}...")
+    mp4_path = BASE_DIR / "temp" / f"post_{chosen['id']}.mp4"
+    download_video_from_telegram(file_id, mp4_path)
+
+    results = publish_to_all_platforms(mp4_path, chosen["song_title"], chosen.get("seo") or {})
     any_ok = any("Failed" not in str(v) for v in results.values())
-    new_status = "POSTED" if any_ok else "SCHEDULED"
-    with get_conn() as conn:
-        conn.execute("UPDATE videos SET status = ?, scheduled_for = ? WHERE id = ?",
-                     (new_status, "Posted via Auto-Pilot" if any_ok else "Auto-Shifted Next Slot", row["id"]))
-    print(f"[Auto-Poster] Done! Status: {new_status} | Results: {results}")
+
+    chosen["status"] = "POSTED" if any_ok else "SCHEDULED"
+    chosen["scheduled_for"] = "Posted Live (YT + IG + FB)" if any_ok else "Auto-Shifted Next Slot"
+    save_cloud_queue(items, sha, f"Published video #{chosen['id']}")
+    print(f"[Auto-Poster] Done! Exact video #{chosen['id']} status -> {chosen['status']}")
 
 
 if __name__ == "__main__":
-    run_scheduled_post()
+    vid = int(sys.argv[1]) if len(sys.argv) > 1 and sys.argv[1].isdigit() else None
+    run_scheduled_post(vid)

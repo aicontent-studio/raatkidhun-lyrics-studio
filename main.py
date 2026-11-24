@@ -62,7 +62,7 @@ def run_pipeline(custom_url: str = None):
             url = custom_url
             print(f"\n[1/6] Custom URL mode: {url}")
         else:
-            print("\n[1/6] Auto-discovering today's #1 viral Hindi/Punjabi song (YT India Trending API)...")
+            print("\n[1/6] Auto-discovering today's #1 viral Hindi/Punjabi/Haryanvi song...")
             url, picked_title = discover_viral_song()
 
         stage = "2_AUDIO_DOWNLOAD"
@@ -71,7 +71,7 @@ def run_pipeline(custom_url: str = None):
         print(f"      Song: {title}")
 
         stage = "3_GEMINI_HOOK_SEO"
-        print("[3/6] Gemini analyzing hook, mood & viral SEO kit...")
+        print("[3/6] Gemini analyzing top viral hook, mood & SEO kit...")
         plan = pick_viral_hook_from_audio(full_audio, title)
         hook_start, hook_end = plan["hook_start"], plan["hook_end"]
         mood = plan.get("mood", "lofi")
@@ -100,7 +100,7 @@ def run_pipeline(custom_url: str = None):
         extract_thumbnail(out_mp4, thumb_jpg)
 
         stage = "6_DB_TELEGRAM_AND_FRONTEND"
-        print("[6/6] Saving to database, syncing to 3D Frontend & pushing to Telegram...")
+        print("[6/6] Saving to database, pushing to Telegram & syncing to 3D Frontend...")
         lyrics_text = " ".join(w["word"] for w in hook_words)
         log_video(title, url, mood, style, hook_start, hook_end, lyrics_text,
                   json.dumps(scene_queries), mode_used, out_mp4, status="AWAITING_APPROVAL")
@@ -118,12 +118,13 @@ def run_pipeline(custom_url: str = None):
             row = conn.execute("SELECT id FROM videos WHERE source_url = ?", (url,)).fetchone()
             vid_id = row["id"] if row else 0
 
-        send_video_for_approval(out_mp4, title, mood, seo_kit, video_id=vid_id)
+        tg_file_id = send_video_for_approval(out_mp4, title, mood, seo_kit, video_id=vid_id)
         append_to_cloud_queue({
             "song_title": title,
             "source_url": url,
             "mood": mood,
             "status": "AWAITING_APPROVAL",
+            "telegram_file_id": tg_file_id,
             "seo": seo_kit,
             "viral_score": 94,
             "pinned_comment": f"Comment '🌙' agar '{title[:28]}' dil pe laga! #raatkidhun",

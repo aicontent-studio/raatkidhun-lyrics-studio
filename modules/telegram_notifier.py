@@ -14,32 +14,25 @@ def _tg_creds():
 
 
 def send_error_alert(stage: str, error_msg: str):
-    """Koi bhi step fail hone par turant Telegram par red alert bhejta hai."""
     token, chat_id = _tg_creds()
     if not token or not chat_id:
         return
-    text = (
-        f"🚨 *RaatKiDhun Pipeline Alert*\n"
-        f"*Stage:* `{stage}`\n"
-        f"*Error:* `{str(error_msg)[:500]}`\n\n"
-        f"Auto-retry next scheduled slot par chalega."
-    )
+    text = f"🚨 *RaatKiDhun Alert*\n*Stage:* `{stage}`\n*Error:* `{str(error_msg)[:500]}`"
     try:
         requests.post(
             f"https://api.telegram.org/bot{token}/sendMessage",
             json={"chat_id": chat_id, "text": text, "parse_mode": "Markdown"},
             timeout=15,
         )
-    except Exception as e:
-        print(f"      [Telegram Alert Error] {e}")
+    except Exception:
+        pass
 
 
-def send_video_for_approval(video_path: Path, title: str, mood: str, seo_kit: dict, video_id: int = 0):
-    """Rendered MP4 video + SEO caption + Approve/Schedule/Regenerate/Delete buttons Telegram par bhejta hai."""
+def send_video_for_approval(video_path: Path, title: str, mood: str, seo_kit: dict, video_id: int = 0) -> str:
+    """Video Telegram par bhejta hai aur permanent Telegram file_id return karta hai."""
     token, chat_id = _tg_creds()
     if not token or not chat_id or not video_path.exists():
-        print("      [Telegram] Token/Chat ID missing; skipping Telegram push.")
-        return
+        return ""
 
     hashtags = " ".join(seo_kit.get("hashtags", []))
     caption = (
@@ -47,9 +40,8 @@ def send_video_for_approval(video_path: Path, title: str, mood: str, seo_kit: di
         f"*Song:* {title[:75]}\n"
         f"*Mood:* `{mood.upper()}`\n\n"
         f"*YT Title:* {seo_kit.get('yt_title', '')}\n"
-        f"*Caption:* {seo_kit.get('caption', '')}\n"
         f"{hashtags}\n\n"
-        f"⏳ _2 ghante me manual action nahi liya to next slot par auto-schedule ho jayega._"
+        f"⏳ _2 ghante me manual action na lene par next slot me auto-schedule ho jayega._"
     )[:1000]
 
     reply_markup = {
@@ -69,18 +61,32 @@ def send_video_for_approval(video_path: Path, title: str, mood: str, seo_kit: di
         with open(video_path, "rb") as vf:
             r = requests.post(
                 f"https://api.telegram.org/bot{token}/sendVideo",
-                data={
-                    "chat_id": chat_id,
-                    "caption": caption,
-                    "parse_mode": "Markdown",
-                    "reply_markup": json.dumps(reply_markup),
-                },
+                data={"chat_id": chat_id, "caption": caption, "parse_mode": "Markdown", "reply_markup": json.dumps(reply_markup)},
                 files={"video": vf},
                 timeout=90,
             )
         if r.ok:
-            print("      [Telegram] Video + Approval buttons phone par bhej diye gaye!")
-        else:
-            print(f"      [Telegram Warning] {r.text[:200]}")
+            res = r.json().get("result", {})
+            file_id = (res.get("video") or res.get("document") or {}).get("file_id", "")
+            print(f"      [Telegram] Sent! Permanent file_id captured: {bool(file_id)}")
+            return file_id
+        print(f"      [Telegram Warning] {r.text[:200]}")
     except Exception as e:
         print(f"      [Telegram Upload Error] {e}")
+    return ""
+
+
+def download_video_from_telegram(file_id: str, dest_path: Path) -> Path:
+    """Exact approved/scheduled MP4 ko Telegram cloud se 1 sec me wapas download karta hai."""
+    token, _ = _tg_creds()
+    if not token or not file_id:
+        raise RuntimeError("Telegram token ya file_id missing hai!")
+    meta = requests.get(f"https://api.telegram.org/bot{token}/getFile", params={"file_id": file_id}, timeout=15).json()
+    fpath = meta.get("result", {}).get("file_path")
+    if not fpath:
+        raise RuntimeError(f"Telegram getFile failed: {meta}")
+    dl = requests.get(f"https://api.telegram.org/file/bot{token}/{fpath}", timeout=90)
+    dl.raise_for_status()
+    dest_path.parent.mkdir(parents=True, exist_ok=True)
+    dest_path.write_bytes(dl.content)
+    return dest_path
