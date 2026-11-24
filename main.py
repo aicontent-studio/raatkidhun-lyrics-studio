@@ -16,6 +16,7 @@ from modules.audio_sync import (
 from modules.kinetic_engine import generate_kinetic_ass, pick_style
 from modules.video_builder import render_final_video
 from modules.telegram_notifier import send_video_for_approval, send_error_alert
+from modules.cloud_queue import append_to_cloud_queue
 
 
 def ensure_extra_columns():
@@ -61,7 +62,7 @@ def run_pipeline(custom_url: str = None):
             url = custom_url
             print(f"\n[1/6] Custom URL mode: {url}")
         else:
-            print("\n[1/6] Auto-discovering today's #1 viral song...")
+            print("\n[1/6] Auto-discovering today's #1 viral Hindi/Punjabi song (YT India Trending API)...")
             url, picked_title = discover_viral_song()
 
         stage = "2_AUDIO_DOWNLOAD"
@@ -86,7 +87,7 @@ def run_pipeline(custom_url: str = None):
         print(f"      Words synced: {len(hook_words)}")
 
         stage = "5_SCENE_DIRECTOR_RENDER"
-        print("[5/6] Directing meaning-based scenes & rendering 1080x1920 HD video...")
+        print("[5/6] Directing anime lyric-matched scenes & rendering 1080x1920 HD video...")
         style = pick_style(get_recent_styles(limit=3))
         ass_path = BASE_DIR / "temp" / "lyrics.ass"
         generate_kinetic_ass(hook_words, ass_path, mood=mood, style=style, song_tag=song_tag, pov_hook=pov_hook)
@@ -98,8 +99,8 @@ def run_pipeline(custom_url: str = None):
         mode_used = render_final_video(hook_audio, ass_path, out_mp4, mood=mood, duration=duration, keywords=scene_queries)
         extract_thumbnail(out_mp4, thumb_jpg)
 
-        stage = "6_DB_AND_TELEGRAM"
-        print("[6/6] Saving to database & pushing to Telegram...")
+        stage = "6_DB_TELEGRAM_AND_FRONTEND"
+        print("[6/6] Saving to database, syncing to 3D Frontend & pushing to Telegram...")
         lyrics_text = " ".join(w["word"] for w in hook_words)
         log_video(title, url, mood, style, hook_start, hook_end, lyrics_text,
                   json.dumps(scene_queries), mode_used, out_mp4, status="AWAITING_APPROVAL")
@@ -118,8 +119,19 @@ def run_pipeline(custom_url: str = None):
             vid_id = row["id"] if row else 0
 
         send_video_for_approval(out_mp4, title, mood, seo_kit, video_id=vid_id)
+        append_to_cloud_queue({
+            "song_title": title,
+            "source_url": url,
+            "mood": mood,
+            "status": "AWAITING_APPROVAL",
+            "seo": seo_kit,
+            "viral_score": 94,
+            "pinned_comment": f"Comment '🌙' agar '{title[:28]}' dil pe laga! #raatkidhun",
+            "created_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
+            "scheduled_for": "Pending (2hr Auto-Schedule)",
+        })
         cleanup_temp()
-        print(f"\nALL DONE in {round(time.time() - t0, 1)} seconds! Video sent to Telegram.")
+        print(f"\nALL DONE in {round(time.time() - t0, 1)} seconds! Video sent to Telegram & synced to 3D Frontend.")
 
     except Exception as e:
         print(f"\n[PIPELINE FAILED at {stage}]: {e}")

@@ -1,16 +1,8 @@
 import json
-import random
-import subprocess
+import re
 from database import get_conn
 from modules.gemini_client import get_client, generate_json_resilient
-
-SEARCH_POOLS = [
-    "ytsearch10:trending hindi romantic songs 2026 official",
-    "ytsearch10:viral punjabi sad lofi songs reels 2026",
-    "ytsearch10:instagram trending reels hindi songs 2026",
-    "ytsearch10:new bollywood heartbreak love songs 2026",
-    "ytsearch10:viral hindi acoustic lofi songs 2026",
-]
+from modules.youtube_poster import _get_youtube_service
 
 
 def get_used_urls() -> set[str]:
@@ -19,48 +11,70 @@ def get_used_urls() -> set[str]:
     return {r["source_url"] for r in rows if r["source_url"]}
 
 
-def discover_viral_song() -> tuple[str, str]:
-    """YouTube se fresh viral songs scan karke Gemini se #1 best track choose karwata hai."""
-    used = get_used_urls()
-    query = random.choice(SEARCH_POOLS)
-    print(f"      [Trend Scan] Query: {query}")
+def _iso_duration_to_sec(iso_dur: str) -> int:
+    m = re.match(r"PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?", iso_dur or "")
+    if not m:
+        return 0
+    return int(m.group(1) or 0) * 3600 + int(m.group(2) or 0) * 60 + int(m.group(3) or 0)
 
-    cmd = ["yt-dlp", "--flat-playlist", "--dump-single-json", query]
-    raw = subprocess.check_output(cmd, text=True, encoding="utf-8", errors="ignore")
-    entries = json.loads(raw).get("entries", [])
+
+def discover_viral_song() -> tuple[str, str]:
+    """Official YouTube Data API v3 India Music Trending Charts se sirf viral Hindi/Punjabi songs pick karta hai."""
+    used = get_used_urls()
+    yt = _get_youtube_service()
+
+    res = yt.videos().list(
+        part="snippet,contentDetails,statistics",
+        chart="mostPopular",
+        regionCode="IN",
+        videoCategoryId="10",
+        maxResults=25,
+    ).execute()
 
     candidates = []
-    for e in entries:
-        vid_id = e.get("id")
-        title = e.get("title", "")
-        dur = e.get("duration") or 0
+    for item in res.get("items", []):
+        vid_id = item.get("id")
+        sn = item.get("snippet", {})
+        title = sn.get("title", "")
+        dur = _iso_duration_to_sec(item.get("contentDetails", {}).get("duration", ""))
         url = f"https://www.youtube.com/watch?v={vid_id}"
-        # Sirf asli songs (2 min se 6.5 min), jukebox/mashup/shorts skip
+
         if not vid_id or url in used:
             continue
-        if dur and (dur < 110 or dur > 400):
+        if dur < 110 or dur > 400:
             continue
-        if any(bad in title.lower() for bad in ["jukebox", "nonstop", "full album", "1 hour", "mashup"]):
+        if any(b in title.lower() for b in ["jukebox", "nonstop", "full album", "playlist", "1 hour", "teaser", "trailer"]):
             continue
-        candidates.append({"url": url, "title": title, "views": e.get("view_count") or 0})
+
+        candidates.append({
+            "url": url,
+            "title": title,
+            "channel": sn.get("channelTitle", ""),
+            "views": int(item.get("statistics", {}).get("viewCount", 0)),
+        })
 
     if not candidates:
-        raise RuntimeError("Koi naya viral song candidate nahi mila; dobara try karo.")
+        raise RuntimeError("India Music Trending chart me koi naya unused song nahi mila.")
 
-    # Gemini picks the #1 most emotional/viral Reels track
     client = get_client()
-    prompt = f"""Pick the SINGLE BEST trending Indian/Punjabi song from this list for a viral 30-second aesthetic Lo-Fi lyrics Reel/Short.
-Prefer emotional, relatable, melodic songs with strong viral chorus lines.
-Candidates:
-{json.dumps(candidates[:8], indent=2)}
+    prompt = f"""You are an Indian Music Curator for a Hindi & Punjabi Lo-Fi Lyrics channel.
+From this OFFICIAL YouTube India Trending Music list, pick the SINGLE BEST viral HINDI or PUNJABI melodic/romantic/sad song.
+STRICT RULES:
+- NEVER pick English songs, comedy/roast songs, rap memes, or full playlists.
+- ONLY pick genuine trending Hindi or Punjabi songs with emotional vocals.
 
-Return STRICT JSON only:
+Candidates:
+{json.dumps(candidates[:15], indent=2)}
+
+Return STRICT JSON object only:
 {{"best_index": 0, "reason": "short reason"}}"""
 
     choice = generate_json_resilient(client, prompt)
-    idx = int(choice.get("best_index", 0))
-    if idx < 0 or idx >= len(candidates[:8]):
+    if isinstance(choice, list) and choice:
+        choice = choice[0]
+    idx = int(choice.get("best_index", 0)) if isinstance(choice, dict) else 0
+    if idx < 0 or idx >= len(candidates[:15]):
         idx = 0
     picked = candidates[idx]
-    print(f"      [Trend Pick] {picked['title']} ({choice.get('reason', 'Viral match')})")
+    print(f"      [YT India Trending Pick] {picked['title']} ({picked['views']:,} views)")
     return picked["url"], picked["title"]

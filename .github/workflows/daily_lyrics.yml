@@ -27,6 +27,9 @@ on:
     - cron: '30 11 * * *'   # 05:00 PM IST
     - cron: '30 14 * * *'   # 08:00 PM IST
 
+permissions:
+  contents: write
+
 jobs:
   generate-lyric-video:
     runs-on: ubuntu-latest
@@ -39,7 +42,7 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Setup Deno (YouTube JS Runtime)
+      - name: Setup Deno
         uses: denoland/setup-deno@v2
 
       - name: Install FFmpeg & Fonts
@@ -59,13 +62,15 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           YOUTUBE_COOKIES: ${{ secrets.YOUTUBE_COOKIES }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPO: ${{ github.repository }}
           BASE_DIR: ${{ github.workspace }}
           SYNC_OFFSET_SEC: ${{ github.event.inputs.sync_offset || '-0.30' }}
           MOOD_OVERRIDE: ${{ github.event.inputs.mood_override || 'auto' }}
           AUDIO_VIBE: ${{ github.event.inputs.audio_vibe || 'original' }}
-          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
-          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
-          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
         run: |
           if [ -n "${{ github.event.inputs.custom_url }}" ]; then
             python main.py "${{ github.event.inputs.custom_url }}"
