@@ -3,7 +3,7 @@
     "song_title": "eetha classic",
     "source_url": "https://www.youtube.com/watch?v=0HPTMnDgH5U",
     "mood": "romantic",
-    "status": "AWAITING_APPROVAL",
+    "status": "SCHEDULED",
     "seo": {
       "yt_title": "Jab kisi ki yaad chupke se aa jaye | Lofi Vibes #shorts #lofi",
       "caption": "Jab dil ki baatein labon tak na aa paayein...\nKho jao is pyaare ehsaas mein.",
@@ -19,7 +19,7 @@
     "viral_score": 94,
     "pinned_comment": "Comment '\ud83c\udf19' agar 'eetha classic' dil pe laga! #raatkidhun",
     "created_at": "2026-11-24T08:25:17",
-    "scheduled_for": "Pending (2hr Auto-Schedule)",
+    "scheduled_for": "2026-11-24 06:00 PM IST",
     "id": 101
   }
 ]
