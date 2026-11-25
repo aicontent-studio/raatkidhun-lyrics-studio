@@ -40,7 +40,7 @@
     "typography_style": "soul_dynamic_6224",
     "pov_hook": "POV: 2 AM aur tum bina kisi wajeh ke udaas ho...",
     "duration": 34.94,
-    "status": "posting",
+    "status": "posted",
     "telegram_file_id": "BAACAgUAAxkDAAMbawW8CY-mPy8AAYN0hgStvlr3o-BwAAL_KAACigUxVMxKfFKOHJrYPQQ",
     "video_file": "Jab_duniya_so_jaye_aur_purani_yaadein_jag_jayein_20261124_220130.mp4",
     "seo_kit": {
@@ -59,6 +59,12 @@
     "source_url": "original://raatkidhun/late_night",
     "created_at": "2026-11-24T22:02:09.948706+05:30",
     "auto_schedule_at": "2026-11-25T00:02:09.948706+05:30",
-    "scheduled_for": "2026-11-25T06:00:00+05:30"
+    "scheduled_for": "2026-11-25T06:00:00+05:30",
+    "posted_at": "2026-11-25T08:19:29.915503+05:30",
+    "post_results": {
+      "youtube": "https://youtube.com/shorts/2kwYHKYrfXQ",
+      "instagram": "Live (ID: 18192577495412562)",
+      "facebook": "Live (ID: 1671328144675479)"
+    }
   }
 ]
