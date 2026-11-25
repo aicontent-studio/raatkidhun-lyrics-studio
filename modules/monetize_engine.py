@@ -1,5 +1,4 @@
 import asyncio
-import os
 import random
 import re
 import subprocess
@@ -9,19 +8,43 @@ from pathlib import Path
 import numpy as np
 from google.genai import types
 
+from modules.cloud_queue import load_cloud_queue
 from modules.gemini_client import generate_json_resilient, get_client
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 TEMP_DIR = BASE_DIR / "temp"
 TEMP_DIR.mkdir(parents=True, exist_ok=True)
 
-CATEGORIES = ["shayari", "late_night", "mindset", "micro_story"]
+CATEGORIES = [
+    "jaun_elia",
+    "osho",
+    "legendary_shayars",
+    "real_life_facts",
+    "late_night",
+    "mindset",
+]
 
 CATEGORY_PROMPTS = {
-    "shayari": "Deep, heart-touching original late-night Hindi shayari about silence, memories, and moving on",
-    "late_night": "Relatable 2 AM late-night overthinking and emotional peace thoughts in poetic Hindi",
-    "mindset": "Powerful calm stoic Hindi monologue on silent hard work, self-respect, and discipline",
-    "micro_story": "Short emotional 30-second Hindi micro-story with a goosebump twist at the end",
+    "jaun_elia": (
+        "Pick an authentic, iconic, deeply emotional real shayari/couplet by legendary poet Jaun Elia "
+        "(credit '— Jaun Elia' naturally in the final line or POV) and expand its deep late-night feeling "
+        "into a soulful 30-second poetic monologue in Hindi."
+    ),
+    "osho": (
+        "Pick a real, mind-opening, iconic truth/dialogue by Osho about silence, attachment, loneliness, "
+        "society, or inner freedom (credit '— Osho' naturally) and narrate it slowly like a deep late-night realization."
+    ),
+    "legendary_shayars": (
+        "Pick an authentic, timeless real shayari by one of the greatest legendary shayars — Mirza Ghalib, "
+        "Gulzar, Rahat Indori, Ahmad Faraz, or Faiz Ahmad Faiz (clearly mention the shayar's name) — "
+        "and weave its goosebump-inducing meaning into a 30-second late-night Hindi narration."
+    ),
+    "real_life_facts": (
+        "Share 2-3 brutal, eye-opening, real human psychology & life reality facts in poetic Hindi "
+        "that hit hard at 2 AM (e.g., how silence reveals people, why overthinkers feel deeper, harsh truth of growth)."
+    ),
+    "late_night": "Relatable 2 AM late-night overthinking, silence, and emotional peace thoughts in poetic Hindi.",
+    "mindset": "Powerful calm stoic Hindi monologue on silent hard work, self-respect, and discipline.",
 }
 
 GEMINI_TTS_MODELS = [
@@ -35,9 +58,7 @@ def synthesize_original_lofi_beat(out_wav: Path, duration: float):
     """100% original copyright-free warm late-night Lo-Fi Rhodes + rain + soft beat."""
     sr = 44100
     n = int(sr * duration)
-    t = np.linspace(0, duration, n, endpoint=False)
 
-    # Warm Am7 -> Fmaj7 -> Cmaj7 -> G6 chord progression (4 sec per chord)
     chords = [
         [220.00, 261.63, 329.63, 392.00],  # Am7
         [174.61, 220.00, 261.63, 329.63],  # Fmaj7
@@ -62,31 +83,26 @@ def synthesize_original_lofi_beat(out_wav: Path, duration: float):
         pad[s_i:e_i] += layer * env
         bass[s_i:e_i] += 0.28 * np.sin(2 * np.pi * (notes[0] / 2.0) * lt) * np.exp(-lt * 0.6)
 
-    # Soft 75 BPM Lo-Fi kick + brush snare
     beat_sec = 60.0 / 75.0
     drums = np.zeros(n, dtype=np.float64)
-    rng = np.random.default_rng(42)
+    rng = np.random.default_rng(random.randint(1, 9999))
     for b in range(int(duration / beat_sec)):
         pos = int(b * beat_sec * sr)
         if b % 2 == 0:
-            # Soft warm kick
             klen = min(int(0.18 * sr), n - pos)
             kt = np.linspace(0, klen / sr, klen, endpoint=False)
             freq = 115 * np.exp(-kt * 22) + 42
             phase = 2 * np.pi * np.cumsum(freq) / sr
-            drums[pos : pos + klen] += 0.35 * np.sin(phase) * np.exp(-kt * 14)
+            drums[pos : pos + klen] += 0.34 * np.sin(phase) * np.exp(-kt * 14)
         else:
-            # Soft muffled snare
             slen = min(int(0.12 * sr), n - pos)
             st = np.linspace(0, slen / sr, slen, endpoint=False)
-            drums[pos : pos + slen] += 0.12 * rng.normal(0, 1, slen) * np.exp(-st * 26)
+            drums[pos : pos + slen] += 0.11 * rng.normal(0, 1, slen) * np.exp(-st * 26)
 
-    # Gentle cozy rain / vinyl crackle
     rain = rng.normal(0, 0.018, n)
     rain = np.convolve(rain, np.ones(12) / 12.0, mode="same")
 
-    mix = (pad * 0.55) + (bass * 0.45) + (drums * 0.45) + rain
-    # Fade in & fade out smoothly
+    mix = (pad * 0.55) + (bass * 0.45) + (drums * 0.44) + rain
     fade_in = min(int(1.2 * sr), n)
     fade_out = min(int(2.0 * sr), n)
     mix[:fade_in] *= np.linspace(0, 1, fade_in)
@@ -104,7 +120,6 @@ def synthesize_original_lofi_beat(out_wav: Path, duration: float):
 
 
 def _generate_charon_voice_wav(spoken_hindi: str, out_wav: Path) -> bool:
-    """Uses exact Gemini TTS 'Charon' deep emotional male voice (Free Tier)."""
     client = get_client()
     tts_prompt = (
         "Speak this Hindi poetry/monologue in a deep, warm, slow, emotional late-night "
@@ -146,7 +161,6 @@ def _generate_charon_voice_wav(spoken_hindi: str, out_wav: Path) -> bool:
 
 
 async def _gen_tts_with_timing(text_hindi: str, voice: str, out_mp3: Path) -> list[dict]:
-    """Fallback deep Hindi voice via edge-tts only if all Gemini TTS models are rate-limited."""
     import edge_tts
 
     comm = edge_tts.Communicate(text_hindi, voice=voice, rate="-12%", pitch="-6Hz")
@@ -155,7 +169,6 @@ async def _gen_tts_with_timing(text_hindi: str, voice: str, out_mp3: Path) -> li
 
 
 def _get_wav_duration_and_active_window(wav_path: Path) -> tuple[float, float, float]:
-    """Reads WAV to detect exact total duration and speech start/end (skipping leading/trailing silence)."""
     with wave.open(str(wav_path), "rb") as wf:
         sr = wf.getframerate()
         n = wf.getnframes()
@@ -178,10 +191,6 @@ def _get_wav_duration_and_active_window(wav_path: Path) -> tuple[float, float, f
 
 
 def _align_hinglish_words_to_audio(lines: list[dict], speech_start: float, speech_end: float) -> list[dict]:
-    """
-    100% guaranteed non-empty, pure Romanized Hinglish word timeline with emotional weights.
-    Maps every word proportionally across the real spoken audio window with natural line pauses.
-    """
     all_line_tokens = []
     for ln in lines:
         hinglish = re.sub(r"[^\x00-\x7F]+", "", str(ln.get("display_hinglish", ""))).strip()
@@ -194,17 +203,15 @@ def _align_hinglish_words_to_audio(lines: list[dict], speech_start: float, speec
 
     if not all_line_tokens:
         all_line_tokens = [
-            (["Raat", "ki", "khamoshi", "mein", "dil", "sab", "keh", "jata", "hai"], {"khamoshi", "dil"}),
-            (["Jo", "din", "ke", "shor", "mein", "chhup", "jata", "hai"], {"shor", "chhup"}),
+            (["Khamoshi", "mein", "jo", "baat", "hoti", "hai"], {"khamoshi", "baat"}),
+            (["Wo", "lafzon", "mein", "kabhi", "bayaan", "nahi", "hoti"], {"lafzon", "bayaan"}),
         ]
 
     line_pause = 0.38
     total_pauses = line_pause * max(0, len(all_line_tokens) - 1)
     speak_span = max(4.0, (speech_end - speech_start) - total_pauses)
 
-    char_weights = []
-    for tokens, _ in all_line_tokens:
-        char_weights.append([max(2, len(re.sub(r"[^a-zA-Z0-9]", "", tok))) for tok in tokens])
+    char_weights = [[max(2, len(re.sub(r"[^a-zA-Z0-9]", "", tok))) for tok in tokens] for tokens, _ in all_line_tokens]
     total_chars = sum(sum(cw) for cw in char_weights) or 1
 
     words_out = []
@@ -213,19 +220,11 @@ def _align_hinglish_words_to_audio(lines: list[dict], speech_start: float, speec
         for tok, cw in zip(tokens, cws):
             dur = max(0.18, (cw / total_chars) * speak_span)
             clean_tok = tok.lower().strip(".,!?")
-            if clean_tok in high_set:
-                wt = "high"
-            elif len(clean_tok) <= 3:
-                wt = "low"
-            else:
-                wt = "med"
+            wt = "high" if clean_tok in high_set else ("low" if len(clean_tok) <= 3 else "med")
             words_out.append({
-                "word": tok,
-                "text": tok,
-                "start": round(cursor, 3),
-                "end": round(cursor + dur, 3),
-                "weight": wt,
-                "emphasis": wt,
+                "word": tok, "text": tok,
+                "start": round(cursor, 3), "end": round(cursor + dur, 3),
+                "weight": wt, "emphasis": wt,
             })
             cursor += dur
         cursor += line_pause
@@ -233,44 +232,56 @@ def _align_hinglish_words_to_audio(lines: list[dict], speech_start: float, speec
     return words_out
 
 
+def _get_recent_titles() -> list[str]:
+    try:
+        items, _ = load_cloud_queue()
+        return [str(x.get("title") or x.get("song_title") or "") for x in (items or [])[:20] if x]
+    except Exception:
+        return []
+
+
 def generate_monetizable_audio_pack(category: str = None) -> dict:
     chosen_cat = category if category in CATEGORIES else random.choice(CATEGORIES)
     theme_desc = CATEGORY_PROMPTS[chosen_cat]
-    client = get_client()
+    recent_titles = _get_recent_titles()
+    avoid_block = f"\nNEVER repeat or reuse any of these previous topics/titles: {recent_titles}" if recent_titles else ""
 
+    client = get_client()
     prompt = f"""
-You are the creative director for 'RaatKiDhun', a viral Indian Late-Night Anime Lo-Fi Shorts/Reels channel.
-Create a 100% ORIGINAL, deeply emotional, 30-to-35 second script for category: {chosen_cat} ({theme_desc}).
+You are the creative director for 'RaatKiDhun', a viral Indian Late-Night Aesthetic Shorts/Reels channel.
+Create a deeply emotional, goosebump-inducing 30-to-35 second Hindi narration for category: {chosen_cat}.
+Direction: {theme_desc}
+{avoid_block}
 
 STRICT RULES:
-1. Write 7 to 8 short poetic lines (~55 to 70 words total) so when spoken slowly with emotion it lasts 28 to 35 seconds.
+1. Write 7 to 8 short poetic lines (~55 to 70 words total) so when spoken slowly with deep emotion it lasts 28 to 35 seconds.
 2. For each line provide:
-   - "spoken_hi": Natural Hindi in Devanagari with '...' pauses for expressive voiceover.
+   - "spoken_hi": Natural Hindi/Urdu in Devanagari with '...' pauses for expressive slow voiceover.
    - "display_hinglish": EXACT same line in PURE ROMANIZED HINGLISH (English letters ONLY, ZERO Devanagari, no emojis).
    - "high_words": 1 or 2 most emotional power words from display_hinglish (exact spelling).
-3. "pov_hook": A unique, scroll-stopping POV hook in Romanized Hinglish (max 9 words, e.g. "POV: 2 AM aur sab kuch shant hai...").
-4. "scene_queries": 4 distinct cinematic anime night/rain/mood visual search queries (2-4 English words each) matching the script's emotion.
-5. "title": Catchy viral title in Hinglish (max 55 chars).
+3. "pov_hook": A unique, scroll-stopping POV hook in Romanized Hinglish (max 9 words, e.g. "POV: Jaun Elia ki ye line 2 AM hit karti hai..." or "POV: Osho ne jo sach kaha tha...").
+4. "scene_queries": 4 distinct cinematic anime/aesthetic night, rain, city, sky, or silhouette visual search queries (2-4 English words each) matching the exact emotion.
+5. "title": Catchy viral title in Hinglish (max 55 chars, include author name like Jaun Elia / Osho / Ghalib if applicable).
 6. "mood": One of ["sad", "romantic", "motivational", "lofi_night"].
 
 Return ONLY valid JSON:
 {{
   "title": "...",
-  "mood": "lofi_night",
+  "mood": "sad",
   "pov_hook": "POV: ...",
   "lines": [
     {{"spoken_hi": "...", "display_hinglish": "...", "high_words": ["..."]}}
   ],
-  "scene_queries": ["anime night rain", "anime boy window", "moonlight rooftop anime", "neon city night anime"],
+  "scene_queries": ["rain window night", "lonely street rain", "moonlight dark clouds", "neon city midnight"],
   "caption": "2-line emotional Hinglish caption + 6 hashtags",
-  "tags": ["RaatKiDhun", "HindiShayari", "LofiVibes", "LateNightThoughts", "AnimeLofi", "Shorts"]
+  "tags": ["RaatKiDhun", "JaunElia", "Osho", "HindiShayari", "DeepQuotes", "Shorts"]
 }}
 """
     data = generate_json_resilient(client, prompt)
     lines = data.get("lines") or []
     spoken_hindi = "\n...\n".join(str(ln.get("spoken_hi", "")).strip() for ln in lines if ln.get("spoken_hi"))
     if not spoken_hindi.strip():
-        spoken_hindi = "रात की खामोशी में... दिल वो सब कह जाता है... जो दिन के शोर में... कहीं छुप जाता है।"
+        spoken_hindi = "खामोशी में जो बात होती है... वो लफ्ज़ों में कभी बयाँ नहीं होती..."
 
     voice_wav = TEMP_DIR / "charon_voice.wav"
     if not _generate_charon_voice_wav(spoken_hindi, voice_wav):
@@ -284,7 +295,6 @@ Return ONLY valid JSON:
     voice_dur, sp_start, sp_end = _get_wav_duration_and_active_window(voice_wav)
     total_dur = max(voice_dur + 1.8, 18.0)
 
-    # Synthesize warm copyright-free Lo-Fi beat & mix with Charon voice
     beat_wav = TEMP_DIR / "original_lofi_beat.wav"
     synthesize_original_lofi_beat(beat_wav, total_dur)
 
@@ -298,26 +308,22 @@ Return ONLY valid JSON:
     subprocess.run(
         [
             "ffmpeg", "-y",
-            "-i", str(voice_wav),
-            "-i", str(beat_wav),
+            "-i", str(voice_wav), "-i", str(beat_wav),
             "-filter_complex", filter_complex,
-            "-map", "[out]",
-            "-t", f"{total_dur:.2f}",
-            "-ar", "44100", "-ac", "2",
-            str(final_audio),
+            "-map", "[out]", "-t", f"{total_dur:.2f}",
+            "-ar", "44100", "-ac", "2", str(final_audio),
         ],
         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True,
     )
 
-    # Offset by +0.45s to match the exact adelay=450ms applied to voice!
     words = _align_hinglish_words_to_audio(lines, sp_start + 0.45, sp_end + 0.45)
-    print(f"✨ Synced {len(words)} Pure Hinglish animated words across {total_dur:.1f}s (Charon + Lo-Fi)")
+    print(f"✨ Synced {len(words)} Hinglish words ({chosen_cat}) across {total_dur:.1f}s")
 
-    title = (data.get("title") or "Raat Ki Khamoshi").strip()
+    title = (data.get("title") or "RaatKiDhun Deep Lines").strip()
     mood = (data.get("mood") or "lofi_night").strip()
-    pov_hook = re.sub(r"[^\x00-\x7F]+", "", str(data.get("pov_hook") or "POV: 2 AM thoughts...")).strip()
-    tags = data.get("tags") or ["RaatKiDhun", "HindiShayari", "LofiVibes", "AnimeLofi", "Shorts"]
-    caption = data.get("caption") or f"{title}\n\nSave for late nights 🌙🎧 #RaatKiDhun #LofiVibes"
+    pov_hook = re.sub(r"[^\x00-\x7F]+", "", str(data.get("pov_hook") or "POV: 2 AM truth...")).strip()
+    tags = data.get("tags") or ["RaatKiDhun", "JaunElia", "Osho", "HindiShayari", "DeepQuotes", "Shorts"]
+    caption = data.get("caption") or f"{title}\n\nSave for late nights 🌙🎧 #RaatKiDhun #Shayari"
 
     return {
         "audio_path": str(final_audio),
@@ -329,11 +335,11 @@ Return ONLY valid JSON:
         "category": chosen_cat,
         "pov_hook": pov_hook,
         "scene_queries": data.get("scene_queries") or [
-            "anime night rain", "anime rooftop moonlight", "lofi city night", "neon street rain anime"
+            "rain window night", "lonely street rain", "moonlight dark clouds", "neon city midnight"
         ],
         "seo_kit": {
             "title": f"{title[:72]} | RaatKiDhun 🌙",
-            "description": f"{caption}\n\n100% Original Voiceover & Lo-Fi Beat by RaatKiDhun.",
+            "description": f"{caption}\n\n100% Original Charon Voiceover & Lo-Fi Beat by RaatKiDhun.",
             "caption": caption,
             "tags": tags,
         },

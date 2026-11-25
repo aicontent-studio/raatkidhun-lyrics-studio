@@ -6,17 +6,9 @@
 <title>RaatKiDhun Studio — 3D Monetize-Safe Automation & Live Insights</title>
 <style>
   :root {
-    --bg: #070812;
-    --card: rgba(17, 20, 40, 0.78);
-    --border: rgba(139, 92, 246, 0.25);
-    --accent: #8b5cf6;
-    --cyan: #06b6d4;
-    --pink: #ec4899;
-    --green: #10b981;
-    --amber: #f59e0b;
-    --red: #ef4444;
-    --text: #f3f4f6;
-    --muted: #9ca3af;
+    --bg: #070812; --card: rgba(17, 20, 40, 0.82); --border: rgba(139, 92, 246, 0.28);
+    --accent: #8b5cf6; --cyan: #06b6d4; --pink: #ec4899; --green: #10b981;
+    --amber: #f59e0b; --red: #ef4444; --text: #f3f4f6; --muted: #9ca3af;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
   body {
@@ -31,11 +23,10 @@
   }
   #splash.hide { opacity: 0; visibility: hidden; pointer-events: none; }
   .splash-orb {
-    width: 92px; height: 92px; border-radius: 26px;
+    width: 90px; height: 90px; border-radius: 26px;
     background: linear-gradient(135deg, #8b5cf6, #06b6d4, #ec4899);
-    display: grid; place-items: center; font-size: 42px;
-    box-shadow: 0 20px 60px rgba(139, 92, 246, 0.55);
-    animation: float3d 1.6s ease-in-out infinite;
+    display: grid; place-items: center; font-size: 40px;
+    box-shadow: 0 20px 60px rgba(139,92,246,0.55); animation: float3d 1.6s ease-in-out infinite;
   }
   @keyframes float3d { 0%,100% { transform: translateY(0) rotateY(0deg); } 50% { transform: translateY(-10px) rotateY(18deg); } }
 
@@ -44,15 +35,13 @@
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
     gap: 14px; padding: 16px 22px; margin-bottom: 20px;
     background: var(--card); border: 1px solid var(--border);
-    border-radius: 20px; backdrop-filter: blur(18px);
-    box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+    border-radius: 20px; backdrop-filter: blur(18px); box-shadow: 0 12px 32px rgba(0,0,0,0.45);
   }
   .brand { display: flex; align-items: center; gap: 12px; }
   .brand-badge {
     width: 46px; height: 46px; border-radius: 14px;
     background: linear-gradient(135deg, var(--accent), var(--cyan));
     display: grid; place-items: center; font-size: 22px;
-    box-shadow: 0 6px 20px rgba(139,92,246,0.45);
   }
   .brand h1 { font-size: 20px; }
   .brand span { font-size: 12px; color: var(--green); font-weight: 600; }
@@ -60,29 +49,21 @@
   .nav-tabs, .sub-tabs { display: flex; flex-wrap: wrap; gap: 10px; }
   .btn-3d {
     border: none; cursor: pointer; font-weight: 700; font-size: 13px;
-    padding: 10px 18px; border-radius: 13px; color: #fff;
+    padding: 10px 16px; border-radius: 13px; color: #fff;
     background: linear-gradient(180deg, #2b2f55, #1b1e38);
     box-shadow: 0 4px 0 #0f1124, 0 8px 18px rgba(0,0,0,0.35);
-    transition: transform 0.12s ease, box-shadow 0.12s ease;
-    display: inline-flex; align-items: center; gap: 7px;
+    transition: transform 0.12s ease; display: inline-flex; align-items: center; gap: 6px;
   }
   .btn-3d:active { transform: translateY(3px); box-shadow: 0 1px 0 #0f1124; }
-  .btn-3d.active, .btn-primary {
-    background: linear-gradient(135deg, #8b5cf6, #06b6d4);
-    box-shadow: 0 4px 0 #4c1d95, 0 10px 24px rgba(139,92,246,0.4);
-  }
+  .btn-3d.active, .btn-primary { background: linear-gradient(135deg, #8b5cf6, #06b6d4); box-shadow: 0 4px 0 #4c1d95; }
   .btn-green { background: linear-gradient(135deg, #10b981, #059669); box-shadow: 0 4px 0 #065f46; }
   .btn-amber { background: linear-gradient(135deg, #f59e0b, #d97706); box-shadow: 0 4px 0 #92400e; }
   .btn-red { background: linear-gradient(135deg, #ef4444, #dc2626); box-shadow: 0 4px 0 #7f1d1d; }
   .btn-pink { background: linear-gradient(135deg, #ec4899, #db2777); box-shadow: 0 4px 0 #831843; }
-  .count-badge {
-    background: rgba(0,0,0,0.35); padding: 2px 8px; border-radius: 999px; font-size: 11px;
-  }
+  .count-badge { background: rgba(0,0,0,0.35); padding: 2px 8px; border-radius: 999px; font-size: 11px; }
 
   .tab-panel { display: none; }
-  .tab-panel.active { display: block; animation: fadeIn 0.25s ease; }
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-
+  .tab-panel.active { display: block; }
   .glass {
     background: var(--card); border: 1px solid var(--border);
     border-radius: 20px; padding: 20px; margin-bottom: 20px;
@@ -90,59 +71,54 @@
   }
   .session-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
   .pill {
-    display: inline-flex; align-items: center; gap: 7px;
-    padding: 6px 13px; border-radius: 999px; font-size: 12px; font-weight: 600;
-    background: rgba(139,92,246,0.16); border: 1px solid rgba(139,92,246,0.35);
+    display: inline-flex; align-items: center; gap: 7px; padding: 6px 13px; border-radius: 999px;
+    font-size: 12px; font-weight: 600; background: rgba(139,92,246,0.16); border: 1px solid rgba(139,92,246,0.35);
   }
-  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
   .dot.live { background: var(--cyan); animation: pulse 1s infinite; }
   @keyframes pulse { 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(1.5);opacity:0.5} }
 
-  .pipeline-wrap { perspective: 1000px; padding: 16px 8px; }
+  .pipeline-wrap { perspective: 1000px; padding: 14px 8px; }
   .pipeline-track { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; transform: rotateX(8deg); }
-  .step-node {
-    text-align: center; padding: 14px 8px; border-radius: 16px;
-    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
-    transition: all 0.35s ease;
-  }
+  .step-node { text-align: center; padding: 14px 8px; border-radius: 16px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); }
   .step-node.done { background: rgba(16,185,129,0.14); border-color: rgba(16,185,129,0.5); }
-  .step-node.active {
-    background: linear-gradient(145deg, rgba(139,92,246,0.35), rgba(6,182,212,0.28));
-    border-color: var(--cyan); transform: translateY(-6px) scale(1.04);
-    box-shadow: 0 14px 30px rgba(6,182,212,0.35);
-  }
+  .step-node.active { background: linear-gradient(145deg, rgba(139,92,246,0.35), rgba(6,182,212,0.28)); border-color: var(--cyan); transform: translateY(-6px) scale(1.04); }
   .step-icon { font-size: 22px; margin-bottom: 6px; }
   .step-title { font-size: 12px; font-weight: 700; }
   .step-sub { font-size: 10px; color: var(--muted); margin-top: 2px; }
 
-  .music-wave { display: flex; align-items: flex-end; justify-content: center; gap: 5px; height: 34px; margin: 14px auto 4px; }
+  .music-wave { display: flex; align-items: flex-end; justify-content: center; gap: 5px; height: 32px; margin: 12px auto 4px; }
   .wave-bar { width: 6px; border-radius: 6px; height: 8px; background: linear-gradient(180deg, var(--cyan), var(--accent), var(--pink)); }
   .music-wave.running .wave-bar { animation: eq 0.9s ease-in-out infinite; }
   .wave-bar:nth-child(2n) { animation-delay: 0.15s; }
   .wave-bar:nth-child(3n) { animation-delay: 0.3s; }
-  .wave-bar:nth-child(4n) { animation-delay: 0.45s; }
-  @keyframes eq { 0%,100%{height:8px} 50%{height:32px} }
+  @keyframes eq { 0%,100%{height:8px} 50%{height:30px} }
 
   .controls-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 14px; }
   select { background: #14172d; color: #fff; border: 1px solid var(--border); padding: 10px 14px; border-radius: 12px; font-size: 13px; font-weight: 600; }
 
-  .reels-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 18px; margin-top: 16px; }
+  /* FIXED REEL CARDS — BUTTONS NEVER CLIP OR DISAPPEAR */
+  .reels-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 18px; margin-top: 16px; align-items: start; }
   .reel-card {
-    background: rgba(14, 17, 34, 0.92); border: 1px solid var(--border);
-    border-radius: 18px; overflow: hidden; display: flex; flex-direction: column;
+    background: rgba(14, 17, 34, 0.95); border: 1px solid var(--border);
+    border-radius: 18px; display: flex; flex-direction: column; overflow: visible;
     box-shadow: 0 12px 28px rgba(0,0,0,0.45);
   }
-  .reel-video-wrap { background: #000; aspect-ratio: 9/14; max-height: 390px; display: grid; place-items: center; }
-  .reel-video-wrap video { width: 100%; height: 100%; object-fit: contain; background: #000; }
-  .reel-body { padding: 14px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+  .reel-video-wrap {
+    width: 100%; height: 340px; min-height: 340px; max-height: 340px;
+    flex-shrink: 0; background: #000; border-radius: 18px 18px 0 0; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .reel-video-wrap video { width: 100%; height: 100%; object-fit: contain; display: block; background: #000; }
+  .reel-body { padding: 14px; display: flex; flex-direction: column; gap: 10px; flex-shrink: 0; }
   .reel-title { font-size: 15px; font-weight: 700; line-height: 1.35; }
   .reel-meta { display: flex; flex-wrap: wrap; gap: 6px; font-size: 11px; color: var(--muted); }
   .tag { padding: 3px 8px; border-radius: 8px; background: rgba(255,255,255,0.07); }
   .status-pending { color: var(--amber); background: rgba(245,158,11,0.16); }
   .status-scheduled { color: var(--cyan); background: rgba(6,182,212,0.16); }
   .status-posted { color: var(--green); background: rgba(16,185,129,0.16); }
-  .action-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: auto; }
-  .action-grid .btn-3d { justify-content: center; padding: 9px 10px; font-size: 12px; }
+  .action-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; padding-top: 4px; }
+  .action-grid .btn-3d { justify-content: center; padding: 9px 10px; font-size: 12px; width: 100%; }
   .action-grid .full { grid-column: span 2; }
 
   /* Insights */
@@ -175,7 +151,6 @@
   .popup-box {
     max-width: 440px; width: 100%; padding: 24px; border-radius: 22px; text-align: center;
     background: linear-gradient(160deg, #1b1f42, #0d1024); border: 1px solid rgba(139,92,246,0.5);
-    box-shadow: 0 24px 60px rgba(0,0,0,0.65);
   }
   .popup-icon { font-size: 40px; margin-bottom: 10px; }
   .popup-title { font-size: 18px; font-weight: 800; margin-bottom: 8px; }
@@ -188,7 +163,7 @@
 <div id="splash">
   <div class="splash-orb">🌙</div>
   <h2 style="margin-top:16px;font-size:24px;">RaatKiDhun Studio</h2>
-  <p style="color:#a78bfa;font-size:13px;margin-top:6px;">Charon Voice • 100% Monetize-Safe Reels & Live Insights</p>
+  <p style="color:#a78bfa;font-size:13px;margin-top:6px;">Jaun Elia • Osho • Mahan Shayars • Real Facts</p>
 </div>
 
 <div class="container">
@@ -218,11 +193,11 @@
       </div>
 
       <div class="pipeline-wrap">
-        <div class="pipeline-track" id="pipeline-steps">
-          <div class="step-node" data-step="1"><div class="step-icon">🧠</div><div class="step-title">1. Script &amp; POV</div><div class="step-sub">Original Hinglish</div></div>
+        <div class="pipeline-track">
+          <div class="step-node" data-step="1"><div class="step-icon">🧠</div><div class="step-title">1. Real Lines</div><div class="step-sub">Jaun / Osho / Facts</div></div>
           <div class="step-node" data-step="2"><div class="step-icon">🎙️</div><div class="step-title">2. Charon Voice</div><div class="step-sub">+ Lo-Fi Beat</div></div>
           <div class="step-node" data-step="3"><div class="step-icon">✨</div><div class="step-title">3. Kinetic Text</div><div class="step-sub">Synced Fonts</div></div>
-          <div class="step-node" data-step="4"><div class="step-icon">🎨</div><div class="step-title">4. Anime Render</div><div class="step-sub">Unique Scenes</div></div>
+          <div class="step-node" data-step="4"><div class="step-icon">🎨</div><div class="step-title">4. Fresh Scenes</div><div class="step-sub">Zero Repeat</div></div>
           <div class="step-node" data-step="5"><div class="step-icon">📲</div><div class="step-title">5. Cloud Sync</div><div class="step-sub">Telegram + Web</div></div>
           <div class="step-node" data-step="6"><div class="step-icon">🚀</div><div class="step-title">6. Ready</div><div class="step-sub">YT • IG • FB</div></div>
         </div>
@@ -236,11 +211,13 @@
 
       <div class="controls-row">
         <select id="category-select">
-          <option value="auto">🎲 Auto Rotate (All 4 Monetize Categories)</option>
-          <option value="shayari">🌙 Original Hindi Shayari</option>
-          <option value="late_night">🌧️ Late-Night Feelings &amp; Quotes</option>
-          <option value="mindset">🔥 Deep Mindset &amp; Discipline</option>
-          <option value="micro_story">📖 Emotional Micro-Story</option>
+          <option value="auto">🎲 Auto Rotate (Jaun Elia, Osho, Shayars, Real Facts)</option>
+          <option value="jaun_elia">🖋️ Jaun Elia — Real Iconic Shayari</option>
+          <option value="osho">🧘 Osho — Real Life &amp; Mind Truths</option>
+          <option value="legendary_shayars">📜 Mahan Shayars (Ghalib, Gulzar, Rahat Indori)</option>
+          <option value="real_life_facts">🧠 Harsh Real-Life &amp; Psychology Facts</option>
+          <option value="late_night">🌧️ 2 AM Late-Night Feelings</option>
+          <option value="mindset">🔥 Silent Hustle &amp; Discipline</option>
         </select>
         <button class="btn-3d btn-primary" onclick="startGenerate()">⚡ Generate Monetize-Safe Reel</button>
         <button class="btn-3d btn-red" onclick="stopCloudEngine()">🛑 Emergency STOP</button>
@@ -248,7 +225,7 @@
       </div>
     </div>
 
-    <!-- 3 SEPARATE SECTIONS: PENDING | SCHEDULED | POSTED -->
+    <!-- 3 SECTIONS: PENDING | SCHEDULED | POSTED -->
     <div class="glass">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
         <div class="sub-tabs">
@@ -262,7 +239,7 @@
             ✅ Posted <span class="count-badge" id="cnt-posted">0</span>
           </button>
         </div>
-        <span style="font-size:12px;color:var(--muted);">Pending reels auto-move to Scheduled after 2 hrs • Post slots: 6 AM, 12 PM, 6 PM IST</span>
+        <span style="font-size:12px;color:var(--muted);">Auto-schedules after 2 hrs • Auto-posts at 6 AM, 12 PM, 6 PM IST</span>
       </div>
       <div class="reels-grid" id="reels-grid">
         <p style="color:var(--muted);font-size:13px;">Loading reels...</p>
@@ -276,26 +253,21 @@
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px;">
         <div>
           <h2>📊 Real-Time Multi-Platform Insights</h2>
-          <p style="font-size:12px;color:var(--muted);margin-top:3px;">Live YouTube, Instagram &amp; Facebook Studio Analytics • Updated: <span id="ins-updated">--</span></p>
+          <p style="font-size:12px;color:var(--muted);margin-top:3px;">Live YouTube, Instagram &amp; Facebook Analytics • Updated: <span id="ins-updated">--</span></p>
         </div>
         <button class="btn-3d btn-primary" onclick="loadInsights(true)">🔄 Refresh Live Insights</button>
       </div>
-
       <div class="kpi-grid">
         <div class="kpi-card"><div class="kpi-label">Total Combined Audience</div><div class="kpi-val" id="ov-aud">--</div><div class="kpi-sub">YT Subs + IG &amp; FB Followers</div></div>
         <div class="kpi-card"><div class="kpi-label">Total Combined Views</div><div class="kpi-val" id="ov-views">--</div><div class="kpi-sub">Across all platforms</div></div>
         <div class="kpi-card"><div class="kpi-label">Total Published Videos</div><div class="kpi-val" id="ov-vids">--</div><div class="kpi-sub">Shorts + Reels</div></div>
       </div>
-
       <div class="sub-tabs" style="margin-bottom:16px;">
         <button class="btn-3d active" id="ptab-yt" onclick="switchPlatform('youtube')">▶ YouTube Studio</button>
         <button class="btn-3d" id="ptab-ig" onclick="switchPlatform('instagram')">📸 Instagram Reels</button>
         <button class="btn-3d" id="ptab-fb" onclick="switchPlatform('facebook')">📘 Facebook Reels</button>
       </div>
-
-      <div id="platform-detail">
-        <p style="color:var(--muted);font-size:13px;">Loading live analytics...</p>
-      </div>
+      <div id="platform-detail"><p style="color:var(--muted);font-size:13px;">Loading live analytics...</p></div>
     </div>
   </section>
 </div>
@@ -365,10 +337,10 @@ function fmtNum(n) {
 
 function autoCountdownLabel(it) {
   const ref = it.auto_schedule_at || it.created_at;
-  if (!ref) return '';
+  if (!ref) return '⏳ Pending';
   const target = it.auto_schedule_at ? new Date(ref).getTime() : (new Date(ref).getTime() + 7200000);
   const diffMin = Math.max(0, Math.round((target - Date.now()) / 60000));
-  if (diffMin <= 0) return '⏳ Auto-scheduling now...';
+  if (diffMin <= 0) return '⏳ Auto-scheduling...';
   const h = Math.floor(diffMin / 60), m = diffMin % 60;
   return `⏳ Auto-schedule in ${h}h ${m}m`;
 }
@@ -406,20 +378,15 @@ function renderQueueSection() {
     else if (st === 'posting') badge = `<span class="tag status-scheduled">🚀 Posting Live...</span>`;
     else if (st === 'posted') badge = `<span class="tag status-posted">✅ LIVE POSTED</span>`;
 
-    let buttons = '';
-    if (currentQueueSection === 'pending') {
-      buttons = `
-        <button class="btn-3d btn-green" onclick="doAction('${it.id}','post')">🚀 Approve &amp; Post</button>
-        <button class="btn-3d btn-amber" onclick="doAction('${it.id}','schedule')">📅 Approve &amp; Schedule</button>
-        <button class="btn-3d btn-pink" onclick="doAction('${it.id}','regenerate')">🔁 Regenerate</button>
-        <button class="btn-3d btn-red" onclick="doAction('${it.id}','delete')">🗑️ Delete</button>
-        <button class="btn-3d full" onclick="doAction('${it.id}','posted')">✅ Posted</button>`;
-    } else if (currentQueueSection === 'scheduled') {
-      buttons = `
-        <button class="btn-3d btn-green" onclick="doAction('${it.id}','post')">🚀 Post Now</button>
-        <button class="btn-3d btn-red" onclick="doAction('${it.id}','delete')">🗑️ Delete</button>
-        <button class="btn-3d full" onclick="doAction('${it.id}','posted')">✅ Mark Posted</button>`;
-    } else {
+    // Keep all 5 action buttons stably rendered on Pending & Scheduled cards
+    let buttons = `
+      <button class="btn-3d btn-green" onclick="doAction('${it.id}','post')">🚀 Approve &amp; Post</button>
+      <button class="btn-3d btn-amber" onclick="doAction('${it.id}','schedule')">📅 Approve &amp; Schedule</button>
+      <button class="btn-3d btn-pink" onclick="doAction('${it.id}','regenerate')">🔁 Regenerate</button>
+      <button class="btn-3d btn-red" onclick="doAction('${it.id}','delete')">🗑️ Delete</button>
+      <button class="btn-3d full" onclick="doAction('${it.id}','posted')">✅ Posted</button>`;
+
+    if (currentQueueSection === 'posted') {
       buttons = `<button class="btn-3d btn-red full" onclick="doAction('${it.id}','delete')">🗑️ Delete from History</button>`;
     }
 
@@ -477,7 +444,7 @@ async function startGenerate() {
     });
     const d = await r.json();
     if (!r.ok) return showPopup('❌', 'Cloud Engine Error', d.detail || 'Could not start cloud engine.');
-    showPopup('🚀', 'Cloud Engine Started', 'Charon Voice + Synced Kinetic Text reel ban rahi hai (~90 sec me Pending section me aa jayegi).');
+    showPopup('🚀', 'Cloud Engine Started', 'Fresh non-repeating reel ban rahi hai (~90 sec me Pending section me aa jayegi).');
     setTimeout(pollPipeline, 3000);
   } catch (e) { showPopup('❌', 'Network Error', String(e)); }
 }
