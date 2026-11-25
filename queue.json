@@ -170,7 +170,7 @@
     "typography_style": "soul_dynamic_7311",
     "pov_hook": "POV: 3 AM aur purani yaadein laut aayin...",
     "duration": 34.51,
-    "status": "scheduled",
+    "status": "posted",
     "telegram_file_id": "BAACAgUAAxkDAAMcawYngejIW5eAflzMWpeWgPoU_oEAAnEpAAL7IjFU-dcoAi1a3Qo9BA",
     "video_file": "Raat_ki_khamoshi_aur_unki_yaadein_20261125_054015.mp4",
     "seo_kit": {
@@ -189,7 +189,13 @@
     "source_url": "original://raatkidhun/shayari",
     "created_at": "2026-11-25T05:40:41.520531+05:30",
     "auto_schedule_at": "2026-11-25T07:40:41.520531+05:30",
-    "scheduled_for": "2026-11-25T18:00:00+05:30"
+    "scheduled_for": "2026-11-25T18:00:00+05:30",
+    "posted_at": "2026-11-25T19:17:35.806994+05:30",
+    "post_results": {
+      "youtube": "https://youtube.com/shorts/2EwsW-2eBrg",
+      "instagram": "Live (ID: 18122290294967509)",
+      "facebook": "Live (ID: 2602883346882080)"
+    }
   },
   {
     "id": 102,
