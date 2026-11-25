@@ -9,7 +9,7 @@
     "typography_style": "soul_dynamic_3064",
     "pov_hook": "POV: Psychology ka ye sach sirf raat ko samajh aata hai...",
     "duration": 42.58,
-    "status": "pending",
+    "status": "scheduled",
     "telegram_file_id": "BAACAgUAAxkDAAMjawat5GB2O7Gq-MriOH30OeGNlYIAAkAlAAL7IjlUmAo4mAIAAf5uPQQ",
     "video_file": "Raat_ka_ye_kachha_sach_jo_koi_nahi_batata_20261125_151314.mp4",
     "seo_kit": {
@@ -28,7 +28,7 @@
     "source_url": "original://raatkidhun/real_life_facts",
     "created_at": "2026-11-25T15:14:04.849293+05:30",
     "auto_schedule_at": "2026-11-25T17:14:04.849293+05:30",
-    "scheduled_for": null
+    "scheduled_for": "2026-11-26T18:00:00+05:30"
   },
   {
     "id": 106,
