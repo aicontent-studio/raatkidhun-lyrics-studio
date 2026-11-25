@@ -71,7 +71,7 @@
     "typography_style": "soul_dynamic_7292",
     "pov_hook": "POV: Mirza Ghalib ka ye sach 3 AM rula dega...",
     "duration": 39.24,
-    "status": "scheduled",
+    "status": "posted",
     "telegram_file_id": "BAACAgUAAxkDAAMeawZORpxNwEenxPUGUicRwtEKwD8AApYjAAL7IjlUeWnnOfMOp-g9BA",
     "video_file": "Mirza_Ghalib_ki_ye_dard_bhari_line_20261125_082526.mp4",
     "seo_kit": {
@@ -90,7 +90,13 @@
     "source_url": "original://raatkidhun/legendary_shayars",
     "created_at": "2026-11-25T08:26:06.295486+05:30",
     "auto_schedule_at": "2026-11-25T10:26:06.295486+05:30",
-    "scheduled_for": "2026-11-25T12:00:00+05:30"
+    "scheduled_for": "2026-11-25T12:00:00+05:30",
+    "posted_at": "2026-11-25T13:22:22.624768+05:30",
+    "post_results": {
+      "youtube": "https://youtube.com/shorts/Jol5FlaONJc",
+      "instagram": "Failed (400 Client Error: Bad Request for url: https://rupload.facebook.com/ig-api-uploa)",
+      "facebook": "Live (ID: 2121694515383561)"
+    }
   },
   {
     "id": 103,
