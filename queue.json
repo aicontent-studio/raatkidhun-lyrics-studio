@@ -9,7 +9,7 @@
     "typography_style": "soul_dynamic_5659",
     "pov_hook": "POV: Ahmad Faraz ka ye dard sirf raat ko samajh aata hai...",
     "duration": 34.82,
-    "status": "pending",
+    "status": "scheduled",
     "telegram_file_id": "BAACAgUAAxkDAAMuawgcAXM9GV0lpMUNlBGSXzCUbZ8AAnMmAAL8O0BUn9XaGUSZp0E9BA",
     "video_file": "Ahmad_Faraz_ki_ye_line_dil_cheer_degi_20261126_171528.mp4",
     "seo_kit": {
@@ -28,7 +28,7 @@
     "source_url": "original://raatkidhun/legendary_shayars",
     "created_at": "2026-11-26T17:16:09.607618+05:30",
     "auto_schedule_at": "2026-11-26T19:16:09.607618+05:30",
-    "scheduled_for": null
+    "scheduled_for": "2026-11-28T18:00:00+05:30"
   },
   {
     "id": 112,
@@ -195,7 +195,7 @@
     "typography_style": "soul_dynamic_3064",
     "pov_hook": "POV: Psychology ka ye sach sirf raat ko samajh aata hai...",
     "duration": 42.58,
-    "status": "scheduled",
+    "status": "posted",
     "telegram_file_id": "BAACAgUAAxkDAAMjawat5GB2O7Gq-MriOH30OeGNlYIAAkAlAAL7IjlUmAo4mAIAAf5uPQQ",
     "video_file": "Raat_ka_ye_kachha_sach_jo_koi_nahi_batata_20261125_151314.mp4",
     "seo_kit": {
@@ -214,7 +214,13 @@
     "source_url": "original://raatkidhun/real_life_facts",
     "created_at": "2026-11-25T15:14:04.849293+05:30",
     "auto_schedule_at": "2026-11-25T17:14:04.849293+05:30",
-    "scheduled_for": "2026-11-26T18:00:00+05:30"
+    "scheduled_for": "2026-11-26T18:00:00+05:30",
+    "posted_at": "2026-11-26T19:17:16.588530+05:30",
+    "post_results": {
+      "youtube": "https://youtube.com/shorts/fhcKi5B6_A8",
+      "instagram": "Live (ID: 18047052344838928)",
+      "facebook": "Live (ID: 2471524356995281)"
+    }
   },
   {
     "id": 106,
