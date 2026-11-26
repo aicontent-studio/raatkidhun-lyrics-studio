@@ -195,7 +195,7 @@
     "typography_style": "soul_dynamic_5302",
     "pov_hook": "POV: Osho ka ye deep sach 2 AM hit karti hai...",
     "duration": 45.58,
-    "status": "scheduled",
+    "status": "posted",
     "telegram_file_id": "BAACAgUAAxkDAAMgawZ-9NKPbvV1rwABk1zkRB6qQ-GzAAJqJAAC-yI5VKlUDPjIkUMwPQQ",
     "video_file": "Raat_ke_2_baje_ka_ye_akelapan_Osho_wisdom_20261125_115256.mp4",
     "seo_kit": {
@@ -214,7 +214,13 @@
     "source_url": "original://raatkidhun/late_night",
     "created_at": "2026-11-25T11:53:48.531510+05:30",
     "auto_schedule_at": "2026-11-25T13:53:48.531510+05:30",
-    "scheduled_for": "2026-11-26T12:00:00+05:30"
+    "scheduled_for": "2026-11-26T12:00:00+05:30",
+    "posted_at": "2026-11-26T13:21:15.136927+05:30",
+    "post_results": {
+      "youtube": "https://youtube.com/shorts/YzuMxn0OfBY",
+      "instagram": "Live (ID: 18005730930037913)",
+      "facebook": "Live (ID: 1305920428382430)"
+    }
   },
   {
     "id": 105,
