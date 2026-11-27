@@ -226,7 +226,7 @@
     "typography_style": "soul_dynamic_9385",
     "pov_hook": "POV: Jab raat ke 3 baje sab so jayein...",
     "duration": 40.27,
-    "status": "scheduled",
+    "status": "posted",
     "telegram_file_id": "BAACAgUAAxkDAAMkawbUqbDP9e57ZcMZ-PzZHNVIIYoAAgomAAL7IjlU1EdW_yciT3U9BA",
     "video_file": "Raat_ke_3_baje_ki_khamoshi_aur_Gulzar_ki_ye_baat_20261125_175852.mp4",
     "seo_kit": {
@@ -245,7 +245,13 @@
     "source_url": "original://raatkidhun/late_night",
     "created_at": "2026-11-25T17:59:29.401602+05:30",
     "auto_schedule_at": "2026-11-25T19:59:29.401602+05:30",
-    "scheduled_for": "2026-11-27T06:00:00+05:30"
+    "scheduled_for": "2026-11-27T06:00:00+05:30",
+    "posted_at": "2026-11-27T07:19:20.405269+05:30",
+    "post_results": {
+      "youtube": "https://youtube.com/shorts/zPV6HH43c5Q",
+      "instagram": "Live (ID: 18037785413670132)",
+      "facebook": "Live (ID: 1151472301143212)"
+    }
   },
   {
     "id": 107,
