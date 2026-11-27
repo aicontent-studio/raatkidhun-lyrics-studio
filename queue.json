@@ -257,7 +257,7 @@
     "typography_style": "soul_dynamic_5395",
     "pov_hook": "POV: Jab raat ke 2 baje tumhara waqt badalta hai...",
     "duration": 47.78,
-    "status": "scheduled",
+    "status": "posted",
     "telegram_file_id": "BAACAgUAAxkDAAMnawcLPHPKJt7eKiNBJ1O8fuiUmjEAAuQmAAL7IjlUHUBoVSzL5TY9BA",
     "video_file": "Raat_ki_khamoshi_aur_stoic_mehnat_ka_sach_20261125_215114.mp4",
     "seo_kit": {
@@ -276,7 +276,13 @@
     "source_url": "original://raatkidhun/mindset",
     "created_at": "2026-11-25T21:52:21.200506+05:30",
     "auto_schedule_at": "2026-11-25T23:52:21.200506+05:30",
-    "scheduled_for": "2026-11-27T12:00:00+05:30"
+    "scheduled_for": "2026-11-27T12:00:00+05:30",
+    "posted_at": "2026-11-27T13:19:31.167237+05:30",
+    "post_results": {
+      "youtube": "https://youtube.com/shorts/Yut_6zJEYNg",
+      "instagram": "Live (ID: 17914261617579565)",
+      "facebook": "Live (ID: 1711810103902982)"
+    }
   },
   {
     "id": 108,
