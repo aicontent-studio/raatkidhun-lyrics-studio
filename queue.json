@@ -9,7 +9,7 @@
     "typography_style": "soul_dynamic_5504",
     "pov_hook": "POV: Osho ka ye sach raat ko hit karta hai...",
     "duration": 29.93,
-    "status": "pending",
+    "status": "scheduled",
     "telegram_file_id": "BAACAgUAAxkDAAM7awpIfXnFRQ_bg0UR5OXsSuh-eHkAAtEmAAIVtFhURPDO_WcJ7cc9BA",
     "video_file": "Raat_ke_2_baje_ka_ye_akelapan_aur_Osho_ka_sach_20261128_084949.mp4",
     "seo_kit": {
@@ -28,7 +28,7 @@
     "source_url": "original://raatkidhun/osho",
     "created_at": "2026-11-28T08:50:30.575266+05:30",
     "auto_schedule_at": "2026-11-28T10:50:30.575266+05:30",
-    "scheduled_for": null
+    "scheduled_for": "2026-12-01T12:00:00+05:30"
   },
   {
     "id": 120,
