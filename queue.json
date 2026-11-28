@@ -9,7 +9,7 @@
     "typography_style": "soul_dynamic_1128",
     "pov_hook": "POV: Jab raat ki khamoshi tumhari taaqat ban jaye...",
     "duration": 37.87,
-    "status": "pending",
+    "status": "scheduled",
     "telegram_file_id": "BAACAgUAAxkDAAM5awodUMn-X2YoBXMxFIHdKTz7uHAAAjwqAAIVtFBUVkxsXUY_9DM9BA",
     "video_file": "Raat_ke_sannate_mein_chupchaap_ki_gayi_mehnat_20261128_054521.mp4",
     "seo_kit": {
@@ -28,7 +28,7 @@
     "source_url": "original://raatkidhun/mindset",
     "created_at": "2026-11-28T05:46:16.761809+05:30",
     "auto_schedule_at": "2026-11-28T07:46:16.761809+05:30",
-    "scheduled_for": null
+    "scheduled_for": "2026-12-01T06:00:00+05:30"
   },
   {
     "id": 119,
