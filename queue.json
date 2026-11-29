@@ -40,7 +40,7 @@
     "typography_style": "soul_dynamic_8069",
     "pov_hook": "POV: Jaun Elia ka yeh dard sirf 2 AM samajh aata hai...",
     "duration": 39.41,
-    "status": "pending",
+    "status": "scheduled",
     "telegram_file_id": "BAACAgUAAxkDAANCawrvs76JF_-l8X-N5LFJcnTjH_gAAuMoAAIVtFhUoUHI7atd1L09BA",
     "video_file": "Jaun_Elia_ka_ye_dard_sirf_raat_ke_sannate_mein_suno_20261128_204304.mp4",
     "seo_kit": {
@@ -59,7 +59,7 @@
     "source_url": "original://raatkidhun/jaun_elia",
     "created_at": "2026-11-28T20:43:55.704606+05:30",
     "auto_schedule_at": "2026-11-28T22:43:55.704606+05:30",
-    "scheduled_for": null
+    "scheduled_for": "2026-12-02T12:00:00+05:30"
   },
   {
     "id": 123,
