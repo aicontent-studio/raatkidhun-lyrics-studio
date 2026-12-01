@@ -9,7 +9,7 @@
     "typography_style": "soul_dynamic_2468",
     "pov_hook": "POV: Raat ke sannate mein bina shor ke tayari...",
     "duration": 37.39,
-    "status": "pending",
+    "status": "scheduled",
     "telegram_file_id": "BAACAgUAAxkDAANtaw6oeOgssaT_wSaPoyWlm7Nd-LEAArAmAALpHnhUTCMDfSs4xXk9BA",
     "video_file": "Raat_ke_sannate_mein_khud_se_ki_gayi_jung_20261201_162833.mp4",
     "seo_kit": {
@@ -28,7 +28,7 @@
     "source_url": "original://raatkidhun/mindset",
     "created_at": "2026-12-01T16:29:04.687025+05:30",
     "auto_schedule_at": "2026-12-01T18:29:04.687025+05:30",
-    "scheduled_for": null
+    "scheduled_for": "2026-12-09T06:00:00+05:30"
   },
   {
     "id": 136,
