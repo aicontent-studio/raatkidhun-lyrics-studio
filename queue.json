@@ -9,7 +9,7 @@
     "typography_style": "soul_dynamic_2471",
     "pov_hook": "POV: Raat ke sannate mein khud se baatein karna...",
     "duration": 40.66,
-    "status": "pending",
+    "status": "scheduled",
     "telegram_file_id": "BAACAgUAAxkDAANjaw2YedxIwkHCRaF-xz13y2UBDAEAAlUpAAI5LGlUA9gD3FDfgn09BA",
     "video_file": "Raat_ke_2_baje_ye_khamoshi_kuch_kehti_hai_20261130_210749.mp4",
     "seo_kit": {
@@ -28,7 +28,7 @@
     "source_url": "original://raatkidhun/late_night",
     "created_at": "2026-11-30T21:08:33.368260+05:30",
     "auto_schedule_at": "2026-11-30T23:08:33.368260+05:30",
-    "scheduled_for": null
+    "scheduled_for": "2026-12-07T06:00:00+05:30"
   },
   {
     "id": 132,
