@@ -40,7 +40,7 @@
     "typography_style": "soul_dynamic_1651",
     "pov_hook": "POV: Osho ka yeh sach dimaag hila dega...",
     "duration": 32.26,
-    "status": "pending",
+    "status": "scheduled",
     "telegram_file_id": "BAACAgUAAxkDAAOXaxFwMMXXhvaOX1OHBOS1rDqL_eAAAgwtAAKFnohU0qqVw2AzQUA9BA",
     "video_file": "Raat_ke_sannate_mein_Osho_ka_yeh_deep_sach_20261203_190512.mp4",
     "seo_kit": {
@@ -59,7 +59,7 @@
     "source_url": "original://raatkidhun/osho",
     "created_at": "2026-12-03T19:05:44.757458+05:30",
     "auto_schedule_at": "2026-12-03T21:05:44.757458+05:30",
-    "scheduled_for": null
+    "scheduled_for": "2026-12-15T06:00:00+05:30"
   },
   {
     "id": 147,
