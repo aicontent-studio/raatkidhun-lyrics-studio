@@ -9,7 +9,7 @@
     "typography_style": "soul_dynamic_7459",
     "pov_hook": "POV: Raat ke sannate mein Jaun ka ye dard...",
     "duration": 33.05,
-    "status": "pending",
+    "status": "scheduled",
     "telegram_file_id": "BAACAgUAAxkDAAOeaxIYzHuYxviWlHZoX1ZclrfXAlIAAvsoAAJMHJFU0038aMdr8c49BA",
     "video_file": "Jaun_Elia_ka_ye_sher_raat_ki_tanhai_mein_chubhega_20261204_070423.mp4",
     "seo_kit": {
@@ -28,7 +28,7 @@
     "source_url": "original://raatkidhun/jaun_elia",
     "created_at": "2026-12-04T07:05:09.094637+05:30",
     "auto_schedule_at": "2026-12-04T09:05:09.094637+05:30",
-    "scheduled_for": null
+    "scheduled_for": "2026-12-16T06:00:00+05:30"
   },
   {
     "id": 149,
