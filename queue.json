@@ -40,7 +40,7 @@
     "typography_style": "soul_dynamic_7386",
     "pov_hook": "POV: Jaun Elia ka ye dard 2 AM hit karta hai",
     "duration": 36.14,
-    "status": "pending",
+    "status": "scheduled",
     "telegram_file_id": "",
     "video_file": "Jaun_Elia_ka_ye_sher_raat_ki_tanhai_mein_chubhega_20261204_151226.mp4",
     "seo_kit": {
@@ -59,7 +59,7 @@
     "source_url": "original://raatkidhun/jaun_elia",
     "created_at": "2026-12-04T15:13:09.336183+05:30",
     "auto_schedule_at": "2026-12-04T17:13:09.336183+05:30",
-    "scheduled_for": null
+    "scheduled_for": "2026-12-17T12:00:00+05:30"
   },
   {
     "id": 152,
