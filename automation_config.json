@@ -1,5 +1,5 @@
 {
-  "paused": false,
-  "updated_at": "",
-  "reason": "Active"
+  "paused": true,
+  "updated_at": "22 Dec 2026, 04:27 PM IST",
+  "reason": "Master Always-Stop Enabled"
 }
