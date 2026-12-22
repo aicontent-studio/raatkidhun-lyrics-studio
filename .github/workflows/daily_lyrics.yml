@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       category:
-        description: 'Category (auto, shayari, late_night, mindset, micro_story)'
+        description: 'Category (auto, jaun_elia, osho, legendary_shayars, real_life_facts, late_night, mindset)'
         required: false
         default: 'auto'
       content_mode:
@@ -18,6 +18,10 @@ on:
         description: 'Ignored (Monetize-Safe Original Mode Only)'
         required: false
         default: ''
+      force_run:
+        description: 'Bypass Master Always-Stop for manual dashboard runs (true/false)'
+        required: false
+        default: 'false'
 
 permissions:
   contents: write
@@ -42,10 +46,16 @@ jobs:
           python-version: '3.11'
           cache: 'pip'
 
-      - name: Install FFmpeg & Typography Fonts
+      - name: Install FFmpeg & Pro Editorial Google Fonts
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core fonts-liberation fonts-noto-core fonts-freefont-ttf
+          sudo apt-get install -y -qq ffmpeg fontconfig fonts-dejavu-core fonts-liberation fonts-noto-core fonts-freefont-ttf
+          sudo mkdir -p /usr/share/fonts/truetype/raatkidhun
+          sudo curl -fsSL "https://github.com/google/fonts/raw/main/ofl/playfairdisplay/PlayfairDisplay-Italic%5Bwght%5D.ttf" -o /usr/share/fonts/truetype/raatkidhun/PlayfairDisplay-Italic.ttf || true
+          sudo curl -fsSL "https://github.com/google/fonts/raw/main/ofl/playfairdisplay/PlayfairDisplay%5Bwght%5D.ttf" -o /usr/share/fonts/truetype/raatkidhun/PlayfairDisplay.ttf || true
+          sudo curl -fsSL "https://github.com/google/fonts/raw/main/ofl/montserrat/Montserrat%5Bwght%5D.ttf" -o /usr/share/fonts/truetype/raatkidhun/Montserrat.ttf || true
+          sudo curl -fsSL "https://github.com/google/fonts/raw/main/ofl/poppins/Poppins-Bold.ttf" -o /usr/share/fonts/truetype/raatkidhun/Poppins-Bold.ttf || true
+          sudo fc-cache -fv
 
       - name: Install Python dependencies
         run: |
@@ -63,4 +73,5 @@ jobs:
           GITHUB_REPO: ${{ github.repository }}
           CONTENT_MODE: 'monetize_safe'
           MONETIZE_CATEGORY: ${{ github.event.inputs.category || 'auto' }}
+          FORCE_RUN: ${{ (github.event_name == 'workflow_dispatch' || github.event.inputs.force_run == 'true') && '1' || '0' }}
         run: python main.py

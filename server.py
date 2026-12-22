@@ -13,14 +13,20 @@ from pydantic import BaseModel
 
 load_dotenv()
 
-from modules.cloud_queue import load_cloud_queue, save_cloud_queue
+from modules.cloud_queue import (
+    load_automation_config,
+    load_cloud_queue,
+    save_automation_config,
+    save_cloud_queue,
+)
+from modules.telegram_notifier import delete_telegram_message
 
 IST = timezone(timedelta(hours=5, minutes=30))
 BASE_DIR = Path(__file__).resolve().parent
 STATIC_DIR = BASE_DIR / "static"
 DEFAULT_REPO = "aicontent-studio/raatkidhun-lyrics-studio"
 
-app = FastAPI(title="RaatKiDhun Studio v4.0")
+app = FastAPI(title="RaatKiDhun Studio v5.0 Pro")
 
 app.add_middleware(
     CORSMiddleware,
@@ -43,6 +49,34 @@ def _gh_headers(token: str):
         "Accept": "application/vnd.github+json",
         "X-GitHub-Api-Version": "2022-11-28",
     }
+
+
+def _cancel_active_runs() -> int:
+    token, repo = _gh_creds()
+    if not token:
+        return 0
+    headers = _gh_headers(token)
+    cancelled = 0
+    for status in ("in_progress", "queued"):
+        try:
+            r = requests.get(
+                f"https://api.github.com/repos/{repo}/actions/runs?status={status}&per_page=10",
+                headers=headers,
+                timeout=12,
+            )
+            if r.ok:
+                for run in r.json().get("workflow_runs", []):
+                    run_id = run.get("id")
+                    cr = requests.post(
+                        f"https://api.github.com/repos/{repo}/actions/runs/{run_id}/cancel",
+                        headers=headers,
+                        timeout=10,
+                    )
+                    if cr.status_code in (200, 202):
+                        cancelled += 1
+        except Exception:
+            pass
+    return cancelled
 
 
 def _next_open_ist_slot(existing_items: list) -> str:
@@ -108,6 +142,11 @@ class ActionRequest(BaseModel):
     action: str
 
 
+class MasterToggleRequest(BaseModel):
+    paused: bool | None = None
+    reason: str = ""
+
+
 @app.get("/", response_class=HTMLResponse)
 def serve_home():
     index_path = STATIC_DIR / "index.html"
@@ -119,6 +158,7 @@ def serve_home():
 @app.get("/api/health")
 def api_health():
     token, repo = _gh_creds()
+    master_cfg, _ = load_automation_config()
     return {
         "ok": True,
         "repo": repo,
@@ -130,7 +170,80 @@ def api_health():
             and os.getenv("YOUTUBE_REFRESH_TOKEN")
         ),
         "meta_connected": bool(os.getenv("META_ACCESS_TOKEN")),
-        "mode": "100% Monetize-Safe Original",
+        "master_paused": bool(master_cfg.get("paused", False)),
+        "mode": "v5.0 Pro — 100% Monetize-Safe Original",
+    }
+
+
+@app.get("/api/master-status")
+def get_master_status():
+    cfg, _ = load_automation_config()
+    return {
+        "ok": True,
+        "paused": bool(cfg.get("paused", False)),
+        "config": cfg,
+    }
+
+
+@app.post("/api/master-toggle")
+def toggle_master_stop(req: MasterToggleRequest | None = None):
+    token, _ = _gh_creds()
+    if not token:
+        raise HTTPException(status_code=400, detail="GITHUB_TOKEN missing in Vercel Env.")
+
+    current_cfg, _ = load_automation_config()
+    current_paused = bool(current_cfg.get("paused", False))
+    target_paused = (not current_paused) if (req is None or req.paused is None) else bool(req.paused)
+    reason = (req.reason.strip() if (req and req.reason) else "")
+
+    ok, new_cfg = save_automation_config(target_paused, reason=reason)
+    if not ok:
+        raise HTTPException(
+            status_code=500,
+            detail="Could not save automation_config.json to GitHub. Check GITHUB_TOKEN 'repo' write permission.",
+        )
+
+    cancelled = _cancel_active_runs() if target_paused else 0
+    msg = (
+        f"Master ALWAYS-STOP ON! Saare scheduled auto-generation aur auto-posting ruk gaye hain ({cancelled} active run cancel kiye)."
+        if target_paused
+        else "Automation RESUMED! Scheduled video generation aur auto-posting dobara active ho gayi hai."
+    )
+    return {
+        "ok": True,
+        "paused": target_paused,
+        "cancelled": cancelled,
+        "config": new_cfg,
+        "message": msg,
+    }
+
+
+@app.post("/api/queue/clean-scheduled")
+def clean_scheduled_queue():
+    items, sha = load_cloud_queue()
+    items = items if isinstance(items, list) else []
+    scheduled_items = [it for it in items if str(it.get("status", "")).lower() == "scheduled"]
+    if not scheduled_items:
+        return {"ok": True, "removed": 0, "message": "Koi old scheduled reel nahi mili."}
+
+    remaining = [it for it in items if str(it.get("status", "")).lower() != "scheduled"]
+    ok = save_cloud_queue(remaining, sha, msg=f"Clear {len(scheduled_items)} old scheduled reels")
+    if not ok:
+        raise HTTPException(status_code=500, detail="Failed to update queue.json on GitHub.")
+
+    # Best-effort cleanup of Telegram preview messages for cleared items
+    for it in scheduled_items[:20]:
+        msg_id = it.get("telegram_message_id")
+        if msg_id:
+            try:
+                delete_telegram_message(int(msg_id))
+            except Exception:
+                pass
+
+    return {
+        "ok": True,
+        "removed": len(scheduled_items),
+        "message": f"{len(scheduled_items)} old scheduled reels queue se clear kar di gayi hain.",
     }
 
 
@@ -177,7 +290,7 @@ def trigger_pipeline(req: GenerateRequest | None = None):
     category = (req.category if req else "auto") or "auto"
     ok, msg = _dispatch_workflow(
         "daily_lyrics.yml",
-        {"category": category, "content_mode": "monetize_safe"},
+        {"category": category, "content_mode": "monetize_safe", "force_run": "true"},
     )
     if not ok:
         raise HTTPException(status_code=400, detail=msg)
@@ -186,27 +299,10 @@ def trigger_pipeline(req: GenerateRequest | None = None):
 
 @app.post("/api/stop")
 def stop_cloud_runs():
-    token, repo = _gh_creds()
+    token, _ = _gh_creds()
     if not token:
         raise HTTPException(status_code=400, detail="GITHUB_TOKEN missing in Vercel Env.")
-    headers = _gh_headers(token)
-    cancelled = 0
-    for status in ("in_progress", "queued"):
-        r = requests.get(
-            f"https://api.github.com/repos/{repo}/actions/runs?status={status}&per_page=10",
-            headers=headers,
-            timeout=12,
-        )
-        if r.ok:
-            for run in r.json().get("workflow_runs", []):
-                run_id = run.get("id")
-                cr = requests.post(
-                    f"https://api.github.com/repos/{repo}/actions/runs/{run_id}/cancel",
-                    headers=headers,
-                    timeout=10,
-                )
-                if cr.status_code in (200, 202):
-                    cancelled += 1
+    cancelled = _cancel_active_runs()
     return {"ok": True, "cancelled": cancelled, "message": f"Stopped {cancelled} active cloud run(s)."}
 
 
@@ -224,16 +320,27 @@ def pipeline_status():
                 return dt.strftime("%I:%M %p IST")
         return f"Tomorrow {hours[0]}:00 AM IST"
 
+    master_cfg, _ = load_automation_config()
+    master_paused = bool(master_cfg.get("paused", False))
+
     schedule_info = {
         "now_ist": now_ist.strftime("%d %b %Y, %I:%M %p IST"),
-        "next_gen": _next_slot_label(gen_slots),
-        "next_post": _next_slot_label(post_slots),
+        "next_gen": "PAUSED" if master_paused else _next_slot_label(gen_slots),
+        "next_post": "PAUSED" if master_paused else _next_slot_label(post_slots),
         "gen_slots": ["5:00 AM", "8:00 AM", "11:00 AM", "2:00 PM", "5:00 PM", "8:00 PM"],
         "post_slots": ["6:00 AM", "12:00 PM", "6:00 PM"],
     }
 
     if not token:
-        return {"ok": False, "active": False, "step": 0, "schedule": schedule_info, "session_name": "Idle"}
+        return {
+            "ok": False,
+            "active": False,
+            "step": 0,
+            "schedule": schedule_info,
+            "session_name": "Idle",
+            "master_paused": master_paused,
+            "master_config": master_cfg,
+        }
 
     try:
         r = requests.get(
@@ -244,7 +351,15 @@ def pipeline_status():
         runs = r.json().get("workflow_runs", []) if r.ok else []
         latest = runs[0] if runs else None
         if not latest:
-            return {"ok": True, "active": False, "step": 0, "schedule": schedule_info, "session_name": "Ready"}
+            return {
+                "ok": True,
+                "active": False,
+                "step": 0,
+                "schedule": schedule_info,
+                "session_name": "Ready",
+                "master_paused": master_paused,
+                "master_config": master_cfg,
+            }
 
         status = latest.get("status", "completed")
         conclusion = latest.get("conclusion")
@@ -278,9 +393,19 @@ def pipeline_status():
             "session_name": latest.get("name", "RaatKiDhun Engine"),
             "run_url": latest.get("html_url", ""),
             "schedule": schedule_info,
+            "master_paused": master_paused,
+            "master_config": master_cfg,
         }
     except Exception as e:
-        return {"ok": False, "active": False, "step": 0, "schedule": schedule_info, "error": str(e)}
+        return {
+            "ok": False,
+            "active": False,
+            "step": 0,
+            "schedule": schedule_info,
+            "master_paused": master_paused,
+            "master_config": master_cfg,
+            "error": str(e),
+        }
 
 
 @app.post("/api/video/{video_id}/action")
@@ -312,15 +437,30 @@ def video_action(video_id: str, req: ActionRequest):
         return {"ok": True, "message": f"Scheduled for {pretty}", "scheduled_for": slot}
 
     if action == "delete":
+        msg_id = item.get("telegram_message_id")
         items.pop(idx)
         save_cloud_queue(items, sha, msg=f"Delete video {video_id}")
-        return {"ok": True, "message": "Video deleted from queue."}
+        if msg_id:
+            try:
+                delete_telegram_message(int(msg_id))
+            except Exception:
+                pass
+        return {"ok": True, "message": "Video deleted from queue & Telegram preview cleaned."}
 
     if action == "regenerate":
         cat = item.get("category") or "auto"
+        msg_id = item.get("telegram_message_id")
         items.pop(idx)
         save_cloud_queue(items, sha, msg=f"Regenerate replacing video {video_id}")
-        ok, msg = _dispatch_workflow("daily_lyrics.yml", {"category": cat, "content_mode": "monetize_safe"})
+        if msg_id:
+            try:
+                delete_telegram_message(int(msg_id))
+            except Exception:
+                pass
+        ok, msg = _dispatch_workflow(
+            "daily_lyrics.yml",
+            {"category": cat, "content_mode": "monetize_safe", "force_run": "true"},
+        )
         if not ok:
             raise HTTPException(status_code=400, detail=msg)
         return {"ok": True, "message": "Fresh Monetize-Safe reel generation started!"}

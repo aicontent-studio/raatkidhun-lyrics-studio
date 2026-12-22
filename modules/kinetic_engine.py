@@ -1,9 +1,10 @@
 import random
 from pathlib import Path
 
-SERIF_FONTS = ["Georgia", "Palatino Linotype", "Cambria", "Constantia"]
-SANS_FONTS = ["Segoe UI", "Trebuchet MS", "Candara", "Calibri", "Verdana"]
-BOLD_FONTS = ["Franklin Gothic Medium", "Trebuchet MS", "Segoe UI", "Candara"]
+# Real fonts installed on Ubuntu GitHub Actions (Google Fonts + Liberation/Noto) AND Windows fallback
+SERIF_FONTS = ["Playfair Display", "Noto Serif", "Liberation Serif", "DejaVu Serif"]
+SANS_FONTS = ["Montserrat", "Poppins", "Liberation Sans", "Noto Sans"]
+BOLD_FONTS = ["Montserrat", "Poppins", "Liberation Sans"]
 
 MOTION_PRIMITIVES = [
     "emotional_hierarchy",
@@ -16,20 +17,20 @@ MOTION_PRIMITIVES = [
 
 PALETTE_BANK = {
     "sad": [
-        {"accent": "&H00F8D080", "accent2": "&H00FFA870", "main": "&H00F8FAFC", "dim": "&H7094A3B8", "glow": "&H651E3A5F"},
-        {"accent": "&H00FFE4B5", "accent2": "&H00D4C4FB", "main": "&H00F1F5F9", "dim": "&H7094A3B8", "glow": "&H650F172A"},
+        {"accent": "&H005EC2F5", "accent2": "&H0093C5FD", "main": "&H00F8FAFC", "dim": "&H5594A3B8", "glow": "&H550C1B33"},
+        {"accent": "&H0078D6FA", "accent2": "&H00D4C4FB", "main": "&H00F1F5F9", "dim": "&H5594A3B8", "glow": "&H550F172A"},
     ],
     "romantic": [
-        {"accent": "&H0099C8FF", "accent2": "&H00B4A0FF", "main": "&H00FFF7ED", "dim": "&H70CBD5E1", "glow": "&H65431407"},
-        {"accent": "&H00B8D4FF", "accent2": "&H00FFD6E0", "main": "&H00FFFBEB", "dim": "&H70D6D3D1", "glow": "&H653B0764"},
+        {"accent": "&H0080B8FF", "accent2": "&H00C8A8FF", "main": "&H00FFF7ED", "dim": "&H55CBD5E1", "glow": "&H55431407"},
+        {"accent": "&H00A8C8FF", "accent2": "&H00FFD6E0", "main": "&H00FFFBEB", "dim": "&H55D6D3D1", "glow": "&H553B0764"},
     ],
-    "energetic": [
-        {"accent": "&H0048E5FF", "accent2": "&H00FF80E5", "main": "&H00FFFFFF", "dim": "&H65A1A1AA", "glow": "&H653B0764"},
-        {"accent": "&H0000F0FF", "accent2": "&H0055FF99", "main": "&H00FFFFFF", "dim": "&H65CBD5E1", "glow": "&H65111827"},
+    "motivational": [
+        {"accent": "&H0038BDF8", "accent2": "&H004ADE80", "main": "&H00FFFFFF", "dim": "&H55CBD5E1", "glow": "&H55111827"},
+        {"accent": "&H000BB5F5", "accent2": "&H0060A5FA", "main": "&H00FFFFFF", "dim": "&H55A1A1AA", "glow": "&H550F172A"},
     ],
-    "lofi": [
-        {"accent": "&H00D8B4FE", "accent2": "&H0093F5D5", "main": "&H00F1F5F9", "dim": "&H7094A3B8", "glow": "&H651E1B4B"},
-        {"accent": "&H00FDE047", "accent2": "&H00C4B5FD", "main": "&H00FAF5FF", "dim": "&H70A1A1AA", "glow": "&H651E1B4B"},
+    "lofi_night": [
+        {"accent": "&H00D8B4FE", "accent2": "&H006EE7B7", "main": "&H00F8FAFC", "dim": "&H5594A3B8", "glow": "&H551E1B4B"},
+        {"accent": "&H0047E0FD", "accent2": "&H00C4B5FD", "main": "&H00FAF5FF", "dim": "&H55A1A1AA", "glow": "&H551E1B4B"},
     ],
 }
 
@@ -42,7 +43,12 @@ def fmt_time(sec: float) -> str:
     return f"{h}:{m:02d}:{s:05.2f}"
 
 
-def group_words_into_phrases(words, max_words=3, max_gap=0.45):
+def _get_weight(w: dict) -> str:
+    # FIXED: Reads both 'weight' (from monetize_engine) and 'w' (legacy)
+    return str(w.get("weight") or w.get("w") or w.get("emphasis") or "med").lower()
+
+
+def group_words_into_phrases(words, max_words=3, max_gap=0.40):
     phrases, cur = [], []
     for w in words:
         if cur:
@@ -57,29 +63,41 @@ def group_words_into_phrases(words, max_words=3, max_gap=0.45):
 
 
 def pick_style(recent_styles=None):
-    return f"soul_dynamic_{random.randint(1000, 9999)}"
+    return f"cinema_editorial_{random.randint(1000, 9999)}"
 
 
 def _styled_inline_word(w: dict, f_sans: str, f_serif: str, accent: str, main_c: str, dim_c: str) -> str:
-    """Har word ko uske emotional weight ke hisaab se alag size, font aur glow deta hai."""
-    weight = w.get("w", "med")
+    """Har word ko uske emotional weight ke hisaab se cinema editorial hierarchy deta hai."""
+    weight = _get_weight(w)
     if weight == "high":
-        return f"{{\\fn{f_serif}\\fs104\\i1\\b1\\c{accent}\\blur1.6}}{w['word']}{{\\r}}"
+        return f"{{\\fn{f_serif}\\fs112\\i1\\b1\\c{accent}\\blur1.8}}{w['word']}{{\\r}}"
     elif weight == "low":
-        return f"{{\\fn{f_sans}\\fs42\\i0\\b0\\c{dim_c}\\blur0.3}}{w['word']}{{\\r}}"
-    return f"{{\\fn{f_sans}\\fs64\\i0\\b1\\c{main_c}\\blur0.6}}{w['word']}{{\\r}}"
+        return f"{{\\fn{f_sans}\\fs46\\i0\\b0\\c{dim_c}\\blur0.3}}{w['word']}{{\\r}}"
+    return f"{{\\fn{f_sans}\\fs68\\i0\\b1\\c{main_c}\\blur0.5}}{w['word']}{{\\r}}"
 
 
-def generate_kinetic_ass(words, output_ass_path: Path, mood="sad", style=None,
-                         song_tag="LO-FI ANIME", pov_hook=""):
-    pal = random.choice(PALETTE_BANK.get(mood.lower(), PALETTE_BANK["lofi"]))
-    f_sans = random.choice(SANS_FONTS)
-    f_serif = random.choice(SERIF_FONTS)
-    f_bold = random.choice(BOLD_FONTS)
+def generate_kinetic_ass(
+    words,
+    output_ass_path: Path,
+    mood="lofi_night",
+    style=None,
+    song_tag="RAAT KI DHUN",
+    pov_hook="",
+):
+    mood_key = (mood or "lofi_night").lower()
+    if mood_key not in PALETTE_BANK:
+        mood_key = "lofi_night"
+    pal = random.choice(PALETTE_BANK[mood_key])
+    f_sans = random.choice(SANS_FONTS[:2])
+    f_serif = random.choice(SERIF_FONTS[:2])
+    f_bold = random.choice(BOLD_FONTS[:2])
     phrases = group_words_into_phrases(words, max_words=3)
 
+    # Golden vertical center for 1080x1920 Reels/Shorts (completely safe from top & bottom UI)
+    CENTER_Y = 960
+
     header = f"""[Script Info]
-Title: Soul-Weighted Dynamic Lyrics ({f_sans}/{f_serif}/{f_bold})
+Title: RaatKiDhun v5 Cinema Editorial Typography ({f_sans}/{f_serif})
 ScriptType: v4.00+
 PlayResX: 1080
 PlayResY: 1920
@@ -88,26 +106,26 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: CleanSans,{f_sans},56,{pal['main']},{pal['dim']},{pal['glow']},&H90050810,1,0,0,0,100,100,2.2,0,1,2.2,3.5,5,80,80,40,1
-Style: HeroSerif,{f_serif},106,{pal['accent']},{pal['dim']},{pal['glow']},&H95050810,1,1,0,0,100,100,1.5,0,1,3.0,4.8,5,70,70,40,1
-Style: BoldImpact,{f_bold},70,{pal['main']},{pal['dim']},&H60000000,&H90000000,1,0,0,0,100,100,3.0,0,1,2.8,4.0,5,80,80,40,1
-Style: MoodTag,{f_sans},24,&H65E2E8F0,&H65E2E8F0,&H80000000,&H00000000,0,0,0,0,100,100,6,0,1,1.2,0,5,80,80,40,1
-Style: PovHook,{f_serif},36,&H00FFFFFF,&H00FFFFFF,&H80000000,&H80000000,1,1,0,0,100,100,1.5,0,1,2.0,3.0,5,90,90,40,1
+Style: CleanSans,{f_sans},62,{pal['main']},{pal['dim']},{pal['glow']},&H85050810,1,0,0,0,100,100,2.4,0,1,2.6,4.2,5,90,90,40,1
+Style: HeroSerif,{f_serif},114,{pal['accent']},{pal['dim']},{pal['glow']},&H90050810,1,1,0,0,100,100,1.8,0,1,3.2,5.5,5,75,75,40,1
+Style: BoldImpact,{f_bold},74,{pal['main']},{pal['dim']},&H65000000,&H90000000,1,0,0,0,100,100,3.2,0,1,3.0,4.5,5,85,85,40,1
+Style: MoodTag,{f_sans},26,&H50E2E8F0,&H50E2E8F0,&H80000000,&H00000000,1,0,0,0,100,100,8,0,1,1.5,2.0,5,80,80,40,1
+Style: PovHook,{f_serif},42,&H00FFFFFF,&H00FFFFFF,&H70000000,&H85000000,1,1,0,0,100,100,1.5,0,1,2.6,4.0,5,95,95,40,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
     events = []
     if words:
-        total_end = words[-1]["end"] + 0.5
+        total_end = words[-1]["end"] + 0.8
         events.append(
             f"Dialogue: 0,0:00:00.20,{fmt_time(total_end)},MoodTag,,0,0,0,,"
-            f"{{\\an5\\pos(540,305)\\fad(450,450)}}{song_tag.upper()}"
+            f"{{\\an5\\pos(540,245)\\fad(450,450)}}{song_tag.upper()}"
         )
     if pov_hook:
         events.append(
-            f"Dialogue: 0,0:00:00.10,0:00:02.40,PovHook,,0,0,0,,"
-            f"{{\\an5\\move(540,410,540,385,0,300)\\fad(220,400)\\c{pal['accent']}}}{pov_hook}"
+            f"Dialogue: 0,0:00:00.05,0:00:02.60,PovHook,,0,0,0,,"
+            f"{{\\an5\\move(540,385,540,350,0,320)\\fad(200,420)\\c{pal['accent']}}}{pov_hook}"
         )
 
     order = MOTION_PRIMITIVES[:]
@@ -117,15 +135,15 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         mode = order[idx % len(order)]
         accent = pal["accent"] if idx % 2 == 0 else pal["accent2"]
         p_start = phrase[0]["start"]
-        p_end = phrase[-1]["end"] + 0.14
+        p_end = phrase[-1]["end"] + 0.16
 
-        high_indices = [i for i, w in enumerate(phrase) if w.get("w") == "high"]
+        high_indices = [i for i, w in enumerate(phrase) if _get_weight(w) == "high"]
 
         if mode == "emotional_hierarchy" or high_indices:
             hero_idx = high_indices[0] if high_indices else max(range(len(phrase)), key=lambda i: len(phrase[i]["word"]))
             others = [w for i, w in enumerate(phrase) if i != hero_idx]
             hw = phrase[hero_idx]
-            ms = max(90, min(280, int((hw["end"] - hw["start"]) * 480)))
+            ms = max(90, min(260, int((hw["end"] - hw["start"]) * 450)))
 
             if others:
                 top_styled = " ".join(
@@ -133,64 +151,65 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
                 )
                 events.append(
                     f"Dialogue: 1,{fmt_time(p_start)},{fmt_time(p_end)},CleanSans,,0,0,0,,"
-                    f"{{\\an5\\move(540,555,540,525,0,{ms})\\fad(90,150)}}{top_styled}"
+                    f"{{\\an5\\move(540,{CENTER_Y - 50},540,{CENTER_Y - 82},0,{ms})\\fad(90,160)}}{top_styled}"
                 )
             events.append(
                 f"Dialogue: 2,{fmt_time(hw['start'])},{fmt_time(p_end)},HeroSerif,,0,0,0,,"
-                f"{{\\an5\\pos(540,655)\\c{accent}\\fad(80,180)\\blur9\\fscx78\\fscy78"
-                f"\\t(0,{ms},\\blur1.0\\fscx110\\fscy110)\\t({ms},{ms + 120},\\fscx100\\fscy100)}}{hw['word']}"
+                f"{{\\an5\\pos(540,{CENTER_Y + 48})\\c{accent}\\fad(80,180)\\blur8\\fscx78\\fscy78"
+                f"\\t(0,{ms},\\blur1.0\\fscx108\\fscy108)\\t({ms},{ms + 110},\\fscx100\\fscy100)}}{hw['word']}"
             )
 
         elif mode == "vertical_cascade":
+            base_y = CENTER_Y - ((len(phrase) - 1) * 52)
             for wi, w in enumerate(phrase):
                 ms = max(80, min(220, int((w["end"] - w["start"]) * 450)))
-                y_pos = 505 + (wi * 92)
-                weight = w.get("w", "med")
-                fs = 98 if weight == "high" else (44 if weight == "low" else 68)
+                y_pos = base_y + (wi * 104)
+                weight = _get_weight(w)
+                fs = 104 if weight == "high" else (48 if weight == "low" else 72)
                 st_name = "HeroSerif" if weight == "high" else ("CleanSans" if weight == "low" else "BoldImpact")
                 c_tag = f"\\c{accent}" if weight == "high" else ""
                 events.append(
                     f"Dialogue: {wi + 1},{fmt_time(w['start'])},{fmt_time(p_end)},{st_name},,0,0,0,,"
-                    f"{{\\an5\\fs{fs}\\move(540,{y_pos + 30},540,{y_pos},0,{ms})\\fad(70,150)"
-                    f"\\fscx80\\fscy80\\t(0,{ms},\\fscx106\\fscy106)\\t({ms},{ms + 90},\\fscx100\\fscy100){c_tag}}}{w['word']}"
+                    f"{{\\an5\\fs{fs}\\move(540,{y_pos + 32},540,{y_pos},0,{ms})\\fad(70,150)"
+                    f"\\fscx82\\fscy82\\t(0,{ms},\\fscx105\\fscy105)\\t({ms},{ms + 90},\\fscx100\\fscy100){c_tag}}}{w['word']}"
                 )
 
         elif mode == "horizontal_glide":
-            direction = -95 if idx % 2 == 0 else 95
+            direction = -90 if idx % 2 == 0 else 90
             styled_line = " ".join(
                 _styled_inline_word(w, f_sans, f_serif, accent, pal["main"], pal["dim"]) for w in phrase
             )
             events.append(
                 f"Dialogue: 1,{fmt_time(p_start)},{fmt_time(p_end)},CleanSans,,0,0,0,,"
-                f"{{\\an5\\move({540 + direction},600,540,600,0,260)\\fad(110,170)}}{styled_line}"
+                f"{{\\an5\\move({540 + direction},{CENTER_Y},540,{CENTER_Y},0,240)\\fad(100,170)}}{styled_line}"
             )
 
         elif mode == "tilt_reveal":
-            angle = -4 if idx % 2 == 0 else 4
+            angle = -3.5 if idx % 2 == 0 else 3.5
             styled_line = " ".join(
                 _styled_inline_word(w, f_sans, f_serif, accent, pal["main"], pal["dim"]) for w in phrase
             )
             events.append(
                 f"Dialogue: 1,{fmt_time(p_start)},{fmt_time(p_end)},CleanSans,,0,0,0,,"
-                f"{{\\an5\\pos(540,605)\\frz{angle}\\fscx85\\fscy85\\fad(90,160)"
-                f"\\t(0,220,\\frz0\\fscx104\\fscy104)\\t(220,320,\\fscx100\\fscy100)}}{styled_line}"
+                f"{{\\an5\\pos(540,{CENTER_Y})\\frz{angle}\\fscx86\\fscy86\\fad(90,160)"
+                f"\\t(0,220,\\frz0\\fscx104\\fscy104)\\t(220,310,\\fscx100\\fscy100)}}{styled_line}"
             )
 
         elif mode == "tracking_expand":
             txt = " ".join(w["word"] for w in phrase).upper()
             events.append(
                 f"Dialogue: 1,{fmt_time(p_start)},{fmt_time(p_end)},CleanSans,,0,0,0,,"
-                f"{{\\an5\\pos(540,595)\\fsp0\\fs50\\fad(110,190)\\c{pal['main']}"
-                f"\\t(0,600,\\fsp9\\c{accent})}}{txt}"
+                f"{{\\an5\\pos(540,{CENTER_Y})\\fsp1\\fs56\\fad(100,180)\\c{pal['main']}"
+                f"\\t(0,550,\\fsp9\\c{accent})}}{txt}"
             )
 
         else:  # karaoke_glow_sweep
             parts = [f"{{\\kf{max(10, int((w['end'] - w['start']) * 100))}}}{w['word']}" for w in phrase]
             events.append(
                 f"Dialogue: 1,{fmt_time(p_start)},{fmt_time(p_end)},HeroSerif,,0,0,0,,"
-                f"{{\\an5\\move(540,610,540,580,0,260)\\c{accent}\\fad(110,170)\\fs78\\blur1.0}}{' '.join(parts)}"
+                f"{{\\an5\\move(540,{CENTER_Y + 25},540,{CENTER_Y - 10},0,260)\\c{accent}\\fad(100,170)\\fs84\\blur1.0}}{' '.join(parts)}"
             )
 
     output_ass_path.parent.mkdir(parents=True, exist_ok=True)
     output_ass_path.write_text(header + "\n".join(events) + "\n", encoding="utf-8")
-    return f"{f_sans}+{f_serif}+{f_bold}"
+    return f"{f_sans}+{f_serif}"

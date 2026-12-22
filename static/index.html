@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>RaatKiDhun Studio — 3D Monetize-Safe Automation & Live Insights</title>
+<title>RaatKiDhun Studio v5 Pro — 3D Monetize-Safe Automation &amp; Live Insights</title>
 <style>
   :root {
     --bg: #070812; --card: rgba(17, 20, 40, 0.82); --border: rgba(139, 92, 246, 0.28);
@@ -62,6 +62,19 @@
   .btn-pink { background: linear-gradient(135deg, #ec4899, #db2777); box-shadow: 0 4px 0 #831843; }
   .count-badge { background: rgba(0,0,0,0.35); padding: 2px 8px; border-radius: 999px; font-size: 11px; }
 
+  /* Persistent Master Always-Stop Banner */
+  #master-stop-banner {
+    display: none;
+    align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    padding: 14px 20px; margin-bottom: 18px; border-radius: 16px;
+    background: linear-gradient(135deg, rgba(239,68,68,0.22), rgba(127,29,29,0.45));
+    border: 1px solid rgba(239,68,68,0.65);
+    box-shadow: 0 0 28px rgba(239,68,68,0.28);
+  }
+  #master-stop-banner.show { display: flex; }
+  .banner-text strong { color: #fca5a5; font-size: 14px; display: block; }
+  .banner-text span { color: #fecaca; font-size: 12px; }
+
   .tab-panel { display: none; }
   .tab-panel.active { display: block; }
   .glass {
@@ -76,6 +89,7 @@
   }
   .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
   .dot.live { background: var(--cyan); animation: pulse 1s infinite; }
+  .dot.paused { background: var(--red); }
   @keyframes pulse { 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(1.5);opacity:0.5} }
 
   .pipeline-wrap { perspective: 1000px; padding: 14px 8px; }
@@ -162,8 +176,8 @@
 
 <div id="splash">
   <div class="splash-orb">🌙</div>
-  <h2 style="margin-top:16px;font-size:24px;">RaatKiDhun Studio</h2>
-  <p style="color:#a78bfa;font-size:13px;margin-top:6px;">Jaun Elia • Osho • Mahan Shayars • Real Facts</p>
+  <h2 style="margin-top:16px;font-size:24px;">RaatKiDhun Studio v5 Pro</h2>
+  <p style="color:#a78bfa;font-size:13px;margin-top:6px;">30fps HD • Auto-Cleanup • Master Kill Switch</p>
 </div>
 
 <div class="container">
@@ -171,8 +185,8 @@
     <div class="brand">
       <div class="brand-badge">🌙</div>
       <div>
-        <h1>RaatKiDhun Studio</h1>
-        <span>● Charon Voice • 100% Monetize-Safe Mode</span>
+        <h1>RaatKiDhun Studio v5 Pro</h1>
+        <span>● Charon Voice • 30fps Cinema • Zero-Storage Auto-Delete</span>
       </div>
     </div>
     <div class="nav-tabs">
@@ -180,6 +194,15 @@
       <button class="btn-3d" id="tab-insights-btn" onclick="switchTab('insights')">📊 Live Insights</button>
     </div>
   </header>
+
+  <!-- PERSISTENT MASTER ALWAYS-STOP BANNER -->
+  <div id="master-stop-banner">
+    <div class="banner-text">
+      <strong>⛔ MASTER ALWAYS-STOP ACTIVE</strong>
+      <span id="master-stop-sub">Saare scheduled auto-generation aur auto-posting permanently paused hain jab tak aap Resume na karein.</span>
+    </div>
+    <button class="btn-3d btn-green" onclick="toggleMasterStop(false)">🟢 Resume Automation</button>
+  </div>
 
   <section id="tab-studio" class="tab-panel active">
     <div class="glass">
@@ -195,10 +218,10 @@
       <div class="pipeline-wrap">
         <div class="pipeline-track">
           <div class="step-node" data-step="1"><div class="step-icon">🧠</div><div class="step-title">1. Real Lines</div><div class="step-sub">Jaun / Osho / Facts</div></div>
-          <div class="step-node" data-step="2"><div class="step-icon">🎙️</div><div class="step-title">2. Charon Voice</div><div class="step-sub">+ Lo-Fi Beat</div></div>
-          <div class="step-node" data-step="3"><div class="step-icon">✨</div><div class="step-title">3. Kinetic Text</div><div class="step-sub">Synced Fonts</div></div>
-          <div class="step-node" data-step="4"><div class="step-icon">🎨</div><div class="step-title">4. Fresh Scenes</div><div class="step-sub">Zero Repeat</div></div>
-          <div class="step-node" data-step="5"><div class="step-icon">📲</div><div class="step-title">5. Cloud Sync</div><div class="step-sub">Telegram + Web</div></div>
+          <div class="step-node" data-step="2"><div class="step-icon">🎙️</div><div class="step-title">2. Charon Voice</div><div class="step-sub">+ Stereo Rhodes Lo-Fi</div></div>
+          <div class="step-node" data-step="3"><div class="step-icon">✨</div><div class="step-title">3. Kinetic Text</div><div class="step-sub">Playfair / Montserrat</div></div>
+          <div class="step-node" data-step="4"><div class="step-icon">🎨</div><div class="step-title">4. 30fps HD</div><div class="step-sub">Ken Burns + Grain</div></div>
+          <div class="step-node" data-step="5"><div class="step-icon">📲</div><div class="step-title">5. Cloud Sync</div><div class="step-sub">+ Auto-Delete Local</div></div>
           <div class="step-node" data-step="6"><div class="step-icon">🚀</div><div class="step-title">6. Ready</div><div class="step-sub">YT • IG • FB</div></div>
         </div>
         <div class="music-wave" id="music-wave">
@@ -220,7 +243,8 @@
           <option value="mindset">🔥 Silent Hustle &amp; Discipline</option>
         </select>
         <button class="btn-3d btn-primary" onclick="startGenerate()">⚡ Generate Monetize-Safe Reel</button>
-        <button class="btn-3d btn-red" onclick="stopCloudEngine()">🛑 Emergency STOP</button>
+        <button class="btn-3d btn-red" id="master-toggle-btn" onclick="toggleMasterStop()">🔴 ALWAYS STOP AUTOMATION</button>
+        <button class="btn-3d btn-amber" onclick="stopCloudEngine()">🛑 Cancel Current Run</button>
         <button class="btn-3d" onclick="loadQueue(true)">🔄 Refresh Queue</button>
       </div>
     </div>
@@ -239,7 +263,10 @@
             ✅ Posted <span class="count-badge" id="cnt-posted">0</span>
           </button>
         </div>
-        <span style="font-size:12px;color:var(--muted);">Auto-schedules after 2 hrs • Auto-posts at 6 AM, 12 PM, 6 PM IST</span>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <button class="btn-3d btn-red" style="padding:7px 12px;font-size:12px;" onclick="cleanScheduledQueue()">🧹 Clear Old Scheduled</button>
+          <span style="font-size:12px;color:var(--muted);">Auto-schedules after 2 hrs • Auto-posts 6 AM, 12 PM, 6 PM IST • Auto-deletes after upload</span>
+        </div>
       </div>
       <div class="reels-grid" id="reels-grid">
         <p style="color:var(--muted);font-size:13px;">Loading reels...</p>
@@ -286,6 +313,7 @@ let queueCache = [];
 let currentQueueSection = 'pending';
 let insightsCache = null;
 let currentPlatform = 'youtube';
+let masterPaused = false;
 
 setTimeout(() => document.getElementById('splash').classList.add('hide'), 1400);
 
@@ -309,6 +337,54 @@ function showPopup(icon, title, msg) {
   document.getElementById('popup-overlay').classList.add('show');
 }
 function closePopup() { document.getElementById('popup-overlay').classList.remove('show'); }
+
+function applyMasterState(paused, cfg) {
+  masterPaused = Boolean(paused);
+  const banner = document.getElementById('master-stop-banner');
+  const btn = document.getElementById('master-toggle-btn');
+  const sub = document.getElementById('master-stop-sub');
+  if (masterPaused) {
+    banner.classList.add('show');
+    btn.classList.remove('btn-red');
+    btn.classList.add('btn-green');
+    btn.textContent = '🟢 RESUME AUTOMATION';
+    if (cfg && cfg.updated_at) {
+      sub.textContent = `Paused since ${cfg.updated_at} — Saare scheduled generation & auto-posting band hain jab tak aap Resume na karein.`;
+    }
+  } else {
+    banner.classList.remove('show');
+    btn.classList.remove('btn-green');
+    btn.classList.add('btn-red');
+    btn.textContent = '🔴 ALWAYS STOP AUTOMATION';
+  }
+}
+
+async function toggleMasterStop(forceVal = null) {
+  const target = forceVal === null ? !masterPaused : Boolean(forceVal);
+  try {
+    const r = await fetch('/api/master-toggle', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ paused: target })
+    });
+    const d = await r.json();
+    if (!r.ok) return showPopup('❌', 'Toggle Failed', d.detail || 'Could not update master switch.');
+    applyMasterState(d.paused, d.config);
+    showPopup(d.paused ? '⛔' : '🟢', d.paused ? 'Always-Stop Enabled' : 'Automation Resumed', d.message);
+    pollPipeline();
+  } catch (e) { showPopup('❌', 'Network Error', String(e)); }
+}
+
+async function cleanScheduledQueue() {
+  if (!confirm('Saari purani Scheduled reels delete karni hain? (Pending & Posted safe rahengi)')) return;
+  try {
+    const r = await fetch('/api/queue/clean-scheduled', { method: 'POST' });
+    const d = await r.json();
+    if (!r.ok) return showPopup('❌', 'Cleanup Failed', d.detail || 'Could not clear scheduled queue.');
+    showPopup('🧹', 'Queue Cleaned', d.message);
+    loadQueue(false);
+  } catch (e) { showPopup('❌', 'Error', String(e)); }
+}
 
 function switchTab(tab) {
   playTone(540);
@@ -370,7 +446,7 @@ function renderQueueSection() {
     const st = (it.status || 'pending').toLowerCase();
     const mediaHtml = it.telegram_file_id
       ? `<video controls playsinline preload="metadata" src="/api/media/${encodeURIComponent(it.telegram_file_id)}"></video>`
-      : `<div style="padding:20px;text-align:center;color:var(--muted);font-size:12px;">Preview on Telegram</div>`;
+      : `<div style="padding:20px;text-align:center;color:var(--muted);font-size:12px;">${st === 'posted' ? '✅ Posted & Auto-Cleaned (Zero Storage)' : 'Preview on Telegram'}</div>`;
 
     let badge = '';
     if (st === 'pending') badge = `<span class="tag status-pending">${autoCountdownLabel(it)}</span>`;
@@ -378,7 +454,6 @@ function renderQueueSection() {
     else if (st === 'posting') badge = `<span class="tag status-scheduled">🚀 Posting Live...</span>`;
     else if (st === 'posted') badge = `<span class="tag status-posted">✅ LIVE POSTED</span>`;
 
-    // Keep all 5 action buttons stably rendered on Pending & Scheduled cards
     let buttons = `
       <button class="btn-3d btn-green" onclick="doAction('${it.id}','post')">🚀 Approve &amp; Post</button>
       <button class="btn-3d btn-amber" onclick="doAction('${it.id}','schedule')">📅 Approve &amp; Schedule</button>
@@ -398,7 +473,7 @@ function renderQueueSection() {
         <div class="reel-meta">
           ${badge}
           <span class="tag">${it.category || 'monetize_safe'}</span>
-          <span class="tag">${it.duration ? it.duration + 's' : '30s'}</span>
+          <span class="tag">${it.duration ? it.duration + 's' : '22s'}</span>
         </div>
         <div class="action-grid">${buttons}</div>
       </div>
@@ -410,6 +485,9 @@ async function pollPipeline() {
   try {
     const r = await fetch('/api/pipeline/status');
     const d = await r.json();
+    if (typeof d.master_paused === 'boolean') {
+      applyMasterState(d.master_paused, d.master_config);
+    }
     if (d.schedule) {
       document.getElementById('ist-clock').textContent = d.schedule.now_ist;
       document.getElementById('next-gen').textContent = d.schedule.next_gen;
@@ -418,11 +496,15 @@ async function pollPipeline() {
     const dot = document.getElementById('live-dot');
     const wave = document.getElementById('music-wave');
     const title = document.getElementById('session-title');
+    dot.classList.remove('live', 'paused');
     if (d.active) {
       dot.classList.add('live'); wave.classList.add('running');
       title.textContent = 'LIVE: ' + (d.session_name || 'Generating Reel...');
+    } else if (masterPaused) {
+      dot.classList.add('paused'); wave.classList.remove('running');
+      title.textContent = '⛔ MASTER ALWAYS-STOP ON';
     } else {
-      dot.classList.remove('live'); wave.classList.remove('running');
+      wave.classList.remove('running');
       title.textContent = d.conclusion === 'success' ? 'Last Session Completed ✓' : 'Engine Ready';
     }
     const step = Number(d.step || 0);
@@ -444,7 +526,7 @@ async function startGenerate() {
     });
     const d = await r.json();
     if (!r.ok) return showPopup('❌', 'Cloud Engine Error', d.detail || 'Could not start cloud engine.');
-    showPopup('🚀', 'Cloud Engine Started', 'Fresh non-repeating reel ban rahi hai (~90 sec me Pending section me aa jayegi).');
+    showPopup('🚀', 'Cloud Engine Started', 'Fresh 30fps HD reel ban rahi hai (~90 sec me Pending section me aa jayegi).');
     setTimeout(pollPipeline, 3000);
   } catch (e) { showPopup('❌', 'Network Error', String(e)); }
 }
@@ -454,7 +536,7 @@ async function stopCloudEngine() {
     const r = await fetch('/api/stop', { method: 'POST' });
     const d = await r.json();
     if (!r.ok) return showPopup('❌', 'Stop Failed', d.detail || 'Error stopping runs.');
-    showPopup('🛑', 'Emergency Stop Complete', d.message);
+    showPopup('🛑', 'Current Run Cancelled', d.message);
     pollPipeline();
   } catch (e) { showPopup('❌', 'Error', String(e)); }
 }

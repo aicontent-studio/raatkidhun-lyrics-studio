@@ -2,6 +2,7 @@ import base64
 import json
 import os
 import random
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -25,10 +26,10 @@ MOOD_FALLBACK_QUERIES = {
 }
 
 MOOD_GRADES = {
-    "sad": "eq=brightness=-0.07:contrast=1.12:saturation=0.78",
-    "romantic": "eq=brightness=-0.04:contrast=1.08:saturation=1.15",
-    "motivational": "eq=brightness=-0.05:contrast=1.18:saturation=0.92",
-    "lofi_night": "eq=brightness=-0.06:contrast=1.14:saturation=1.08",
+    "sad": "eq=brightness=-0.06:contrast=1.16:saturation=0.72,colorbalance=bs=0.06:bm=0.04",
+    "romantic": "eq=brightness=-0.04:contrast=1.12:saturation=1.14,colorbalance=rs=0.05:gm=0.02",
+    "motivational": "eq=brightness=-0.05:contrast=1.20:saturation=0.90,colorbalance=bs=0.04:rs=0.03",
+    "lofi_night": "eq=brightness=-0.06:contrast=1.18:saturation=1.08,colorbalance=bs=0.07:rs=0.03",
 }
 
 
@@ -120,6 +121,7 @@ def _pixabay_search(query: str, video_type: str = "all", page: int = 1) -> list[
 
 
 def fetch_fresh_unique_clips(mood: str, keywords: list[str], need=4) -> list[Path]:
+    CLIPS_DIR.mkdir(parents=True, exist_ok=True)
     cloud_list, cloud_sha = _load_cloud_used_clips()
     used = get_used_clip_ids()
 
@@ -129,7 +131,6 @@ def fetch_fresh_unique_clips(mood: str, keywords: list[str], need=4) -> list[Pat
     chosen_paths: list[Path] = []
     newly_used: list[str] = []
 
-    # Try animation first, then atmospheric film clips across random pages so clips NEVER repeat
     for vtype in ("animation", "all"):
         if len(chosen_paths) >= need:
             break
@@ -147,23 +148,24 @@ def fetch_fresh_unique_clips(mood: str, keywords: list[str], need=4) -> list[Pat
                 if not cid or cid in used or cid in newly_used:
                     continue
                 vids = hit.get("videos", {})
-                vinfo = vids.get("medium") or vids.get("small") or vids.get("large")
+                # Prefer HD large/medium clips for crisp 1080x1920 vertical quality
+                vinfo = vids.get("large") or vids.get("medium") or vids.get("small")
                 url = vinfo.get("url") if isinstance(vinfo, dict) else None
                 if not url:
                     continue
 
                 dest = CLIPS_DIR / f"clip_{cid}.mp4"
                 try:
-                    resp = requests.get(url, stream=True, timeout=25)
+                    resp = requests.get(url, stream=True, timeout=30)
                     if resp.ok:
                         with open(dest, "wb") as f:
                             for chunk in resp.iter_content(65536):
                                 f.write(chunk)
-                        if dest.stat().st_size > 150_000:
+                        if dest.stat().st_size > 180_000:
                             chosen_paths.append(dest)
                             newly_used.append(cid)
                             mark_clip_used(cid)
-                            print(f"🎞️ Fresh unique clip #{len(chosen_paths)}: Pixabay ID {cid} ('{q}')")
+                            print(f"🎞️ Fresh HD clip #{len(chosen_paths)}: Pixabay ID {cid} ('{q}')")
                             break
                 except Exception:
                     dest.unlink(missing_ok=True)
@@ -185,60 +187,68 @@ def render_final_video(
     keywords=None,
 ) -> str:
     clips = fetch_fresh_unique_clips(mood=mood, keywords=keywords or [], need=4)
-    n_clips = len(clips)
-    fade_d = 0.7
-    seg_dur = max(4.5, (duration + (n_clips - 1) * fade_d) / n_clips)
+    try:
+        n_clips = len(clips)
+        fade_d = 0.65
+        seg_dur = max(4.2, (duration + (n_clips - 1) * fade_d) / n_clips)
 
-    grade = MOOD_GRADES.get(mood, MOOD_GRADES["lofi_night"])
-    ass_escaped = str(ass_path.resolve()).replace("\\", "/").replace(":", "\\:")
+        grade = MOOD_GRADES.get(mood, MOOD_GRADES["lofi_night"])
+        ass_escaped = str(ass_path.resolve()).replace("\\", "/").replace(":", "\\:")
 
-    inputs = []
-    for c in clips:
-        inputs.extend(["-stream_loop", "-1", "-t", f"{seg_dur:.2f}", "-i", str(c)])
-    inputs.extend(["-i", str(audio_path)])
+        inputs = []
+        for c in clips:
+            inputs.extend(["-stream_loop", "-1", "-t", f"{seg_dur:.2f}", "-i", str(c)])
+        inputs.extend(["-i", str(audio_path)])
 
-    filter_parts = []
-    for i in range(n_clips):
-        # Smooth 24fps vertical 1080x1920 crop + subtle cinematic dark mood grade so kinetic text pops
+        filter_parts = []
+        for i in range(n_clips):
+            # 30fps HD vertical + subtle slow Ken Burns pan/drift + cinema color grade
+            pan_dir = 1 if i % 2 == 0 else -1
+            filter_parts.append(
+                f"[{i}:v]fps=30,scale=1160:2064:force_original_aspect_ratio=increase,"
+                f"crop=1080:1920:'(iw-1080)/2 + {pan_dir}*min(32,t*4)':'(ih-1920)/2 + min(40,t*5)',"
+                f"setsar=1,{grade},format=yuv420p[v{i}]"
+            )
+
+        if n_clips == 1:
+            chain_out = "v0"
+        else:
+            prev = "v0"
+            transitions = ["fade", "dissolve", "smoothleft", "smoothup"]
+            for i in range(1, n_clips):
+                offset = max(0.5, i * (seg_dur - fade_d))
+                trans = transitions[(i - 1) % len(transitions)]
+                nxt = f"xf{i}"
+                filter_parts.append(
+                    f"[{prev}][v{i}]xfade=transition={trans}:duration={fade_d}:offset={offset:.2f}[{nxt}]"
+                )
+                prev = nxt
+            chain_out = prev
+
+        # Cinema readability veil + soft 35mm film grain + dark vignette + burned-in kinetic typography
         filter_parts.append(
-            f"[{i}:v]fps=24,scale=1080:1920:force_original_aspect_ratio=increase,"
-            f"crop=1080:1920,setsar=1,{grade},format=yuv420p[v{i}]"
+            f"[{chain_out}]drawbox=x=0:y=0:w=iw:h=ih:color=black@0.32:t=fill,"
+            f"vignette=PI/4.5,noise=alls=5:allf=t+u,"
+            f"ass='{ass_escaped}'[vfinal]"
         )
 
-    if n_clips == 1:
-        chain_out = "v0"
-    else:
-        prev = "v0"
-        transitions = ["fade", "dissolve", "smoothleft", "smoothup"]
-        for i in range(1, n_clips):
-            offset = max(0.5, i * (seg_dur - fade_d))
-            trans = transitions[(i - 1) % len(transitions)]
-            nxt = f"xf{i}"
-            filter_parts.append(
-                f"[{prev}][v{i}]xfade=transition={trans}:duration={fade_d}:offset={offset:.2f}[{nxt}]"
-            )
-            prev = nxt
-        chain_out = prev
-
-    # Dark subtle readability veil + burn-in animated .ass kinetic typography
-    filter_parts.append(
-        f"[{chain_out}]drawbox=x=0:y=0:w=iw:h=ih:color=black@0.28:t=fill,"
-        f"ass='{ass_escaped}'[vfinal]"
-    )
-
-    cmd = [
-        "ffmpeg", "-y",
-        *inputs,
-        "-filter_complex", ";".join(filter_parts),
-        "-map", "[vfinal]",
-        "-map", f"{n_clips}:a",
-        "-t", f"{duration:.2f}",
-        "-c:v", "libx264", "-preset", "superfast", "-crf", "24",
-        "-maxrate", "4500k", "-bufsize", "9000k",
-        "-pix_fmt", "yuv420p",
-        "-c:a", "aac", "-b:a", "160k",
-        "-movflags", "+faststart",
-        str(output_mp4),
-    ]
-    subprocess.run(cmd, check=True)
-    return str(output_mp4)
+        cmd = [
+            "ffmpeg", "-y",
+            *inputs,
+            "-filter_complex", ";".join(filter_parts),
+            "-map", "[vfinal]",
+            "-map", f"{n_clips}:a",
+            "-t", f"{duration:.2f}",
+            "-c:v", "libx264", "-preset", "medium", "-crf", "20",
+            "-maxrate", "5500k", "-bufsize", "11000k",
+            "-pix_fmt", "yuv420p",
+            "-c:a", "aac", "-b:a", "192k",
+            "-movflags", "+faststart",
+            str(output_mp4),
+        ]
+        subprocess.run(cmd, check=True)
+        return str(output_mp4)
+    finally:
+        # Auto-delete downloaded stock clips right after render so storage never grows
+        shutil.rmtree(CLIPS_DIR, ignore_errors=True)
+        CLIPS_DIR.mkdir(parents=True, exist_ok=True)

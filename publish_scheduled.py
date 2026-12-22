@@ -6,9 +6,13 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-from modules.auto_poster import publish_to_all_platforms
-from modules.cloud_queue import load_cloud_queue, save_cloud_queue
-from modules.telegram_notifier import download_video_from_telegram, send_error_alert
+from modules.auto_poster import _is_platform_done, publish_to_all_platforms
+from modules.cloud_queue import is_automation_paused, load_cloud_queue, save_cloud_queue
+from modules.telegram_notifier import (
+    delete_telegram_message,
+    download_video_from_telegram,
+    send_error_alert,
+)
 
 IST = timezone(timedelta(hours=5, minutes=30))
 BASE_DIR = Path(__file__).resolve().parent
@@ -45,6 +49,11 @@ def _parse_ist(ts: str | None):
 
 
 def run_scheduled_post(target_video_id: int | None = None):
+    # Master Always-Stop Kill Switch (applies to scheduled cron runs; manual Approve & Post override allowed)
+    if target_video_id is None and is_automation_paused():
+        print("⏸️ Master Always-Stop is ACTIVE (automation_config.json paused=true). Skipping scheduled post.")
+        return
+
     items, sha = load_cloud_queue()
     if not isinstance(items, list) or not items:
         print("📭 Cloud queue is empty. Nothing to post.")
@@ -74,7 +83,6 @@ def run_scheduled_post(target_video_id: int | None = None):
             print(f"⚠️ Target video ID {target_video_id} not found in queue.")
             return
     else:
-        # Scheduled cron slot: pick due scheduled/posting video (15 min grace window)
         candidates = [
             x for x in items
             if str(x.get("status", "")).lower() in ("scheduled", "posting")
@@ -89,7 +97,6 @@ def run_scheduled_post(target_video_id: int | None = None):
             due.sort(key=lambda pair: pair[0])
             target = due[0][1]
         elif candidates:
-            # If user scheduled a video and a posting slot fired, pick earliest scheduled video
             candidates.sort(key=lambda x: str(x.get("scheduled_for") or x.get("created_at") or ""))
             target = candidates[0]
 
@@ -116,26 +123,40 @@ def run_scheduled_post(target_video_id: int | None = None):
         download_video_from_telegram(file_id, temp_mp4)
 
         print(f"🚀 Publishing video {vid_id} to YouTube, Instagram & Facebook...")
-        results = publish_to_all_platforms(temp_mp4, title, seo_kit)
+        results = publish_to_all_platforms(
+            temp_mp4,
+            title,
+            seo_kit,
+            previous_results=target.get("post_results"),
+        )
         print(f"📊 Publish results: {results}")
 
-        any_success = any(
-            isinstance(v, dict) and (v.get("ok") or v.get("id") or v.get("video_id") or v.get("status") == "success")
-            or (isinstance(v, str) and "live" in v.lower())
-            for v in (results or {}).values()
-        )
+        # FIXED: Properly detects YouTube URLs as well as IG/FB Live responses
+        any_success = any(_is_platform_done(v) for v in (results or {}).values())
+        all_success = all(_is_platform_done(results.get(k)) for k in ("youtube", "instagram", "facebook"))
 
         if any_success:
             target["status"] = "posted"
             target["posted_at"] = now_ist.isoformat()
             target["post_results"] = results
-            save_cloud_queue(items, sha, msg=f"Posted video {vid_id} live")
-            print(f"✅ Video {vid_id} marked POSTED in cloud queue!")
+
+            # Auto-delete Telegram preview message & clear file_id once posted to keep storage/chat spotless
+            if all_success and target.get("telegram_message_id"):
+                if delete_telegram_message(target.get("telegram_message_id")):
+                    print(f"🧹 Auto-deleted Telegram preview message {target.get('telegram_message_id')}")
+            target["telegram_file_id"] = ""
+
+            save_cloud_queue(items, sha, msg=f"Posted & cleaned video {vid_id}")
+            print(f"✅ Video {vid_id} marked POSTED and auto-cleaned!")
         else:
             target["status"] = "scheduled"
             target["scheduled_for"] = _next_open_ist_slot(items)
+            target["post_results"] = results
             save_cloud_queue(items, sha, msg=f"Rollover video {vid_id} after post failure")
-            send_error_alert("SCHEDULED_POST", f"All platforms failed for '{title}': {results}. Rolled over to {target['scheduled_for']}.")
+            send_error_alert(
+                "SCHEDULED_POST",
+                f"All platforms failed for '{title}': {results}. Rolled over to {target['scheduled_for']}.",
+            )
     except Exception as e:
         print(f"❌ Scheduled post error: {e}", file=sys.stderr)
         target["status"] = "scheduled"
@@ -148,6 +169,7 @@ def run_scheduled_post(target_video_id: int | None = None):
         raise
     finally:
         temp_mp4.unlink(missing_ok=True)
+        print(f"🧹 Deleted temporary upload file {temp_mp4.name}.")
 
 
 if __name__ == "__main__":
